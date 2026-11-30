@@ -101,7 +101,7 @@ function notificationControlMarkup() {
 }
 
 async function setupNotifications(user) {
-  const root = app.querySelector('[data-notifications]');
+  const root = app.querySelector('.notifications-page__main [data-notifications]') || app.querySelector('[data-notifications]');
   if (!root) return;
 
   const panel = root.querySelector('[data-notifications-panel]');
@@ -163,6 +163,18 @@ async function setupNotifications(user) {
   };
   root._refreshNotifications = refresh;
 
+  const markAllAsRead = async (button) => {
+    button.disabled = true;
+    const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() })
+      .eq('recipient_id', user.id).is('read_at', null);
+    if (error) console.error('[Ludus] Falha ao marcar notificações como lidas:', error);
+    await refresh();
+    button.disabled = false;
+  };
+
+  const pageReadAll = app.querySelector('.notifications-page__main [data-notifications-read-all]');
+  pageReadAll?.addEventListener('click', () => markAllAsRead(pageReadAll));
+
   root.addEventListener('click', async (event) => {
     const deleteButton = event.target.closest('[data-delete-notification]');
     if (deleteButton) {
@@ -180,12 +192,7 @@ async function setupNotifications(user) {
 
     const readAll = event.target.closest('[data-notifications-read-all]');
     if (readAll) {
-      readAll.disabled = true;
-      const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() })
-        .eq('recipient_id', user.id).is('read_at', null);
-      if (error) console.error('[Ludus] Falha ao marcar notificações como lidas:', error);
-      await refresh();
-      readAll.disabled = false;
+      await markAllAsRead(readAll);
       return;
     }
 
