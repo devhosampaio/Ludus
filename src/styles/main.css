@@ -6646,11 +6646,6 @@ html {
 
 /* Notificações: reproduz o grid do feed no desktop sem limitar a coluna central. */
 @media (min-width: 768px) {
-  .feed-shell.notifications-page {
-    grid-template-columns: 232px minmax(0, 760px);
-    justify-content: start;
-  }
-
   .notifications-page .app-topbar {
     display: none !important;
   }
