@@ -3158,7 +3158,7 @@ async function renderProfilePage(currentUser, username) {
       : '<p class="profile-page__favorites-empty">Nenhum jogo favorito destacado.</p>';
     const actions = favoritesList.parentElement.querySelector('[data-favorites-actions]');
     if (actions) actions.innerHTML = isOwnProfile && favoriteGames.length
-      ? '<button class="profile-page__icon-action" type="button" data-favorites-edit aria-label="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '" title="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '">' + (editingFavoriteGames ? 'Concluir' : 'Editar') + '</button>'
+      ? '<button class="profile-page__icon-action" type="button" data-favorites-edit aria-label="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '" title="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '">' + 'Editar</button>'
       : '';
     actions?.querySelector('[data-favorites-edit]')?.addEventListener('click', () => {
       editingFavoriteGames = !editingFavoriteGames;
@@ -3216,9 +3216,6 @@ async function renderProfilePage(currentUser, username) {
         ? reviews.map((review) => {
           const game = review.games || {};
           const gameTitle = game.title || 'Jogo';
-          const cover = game.cover_url
-            ? '<img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(gameTitle) + '" loading="lazy">'
-            : '<span class="profile-page__published-review-cover-empty">Sem capa</span>';
           const date = review.created_at ? relativeTime(review.created_at) : '';
           const year = game.release_year ? '<span class="review-card__game-year"> (' + escapeHTML(game.release_year) + ')</span>' : '';
           const body = review.body?.trim()
