@@ -5008,7 +5008,7 @@ hr { border-color: var(--color-border); }
 
 
 /* Review, game, search and notifications pages */
-.review-page,.game-page,.notifications-page__content,.search-page__container {
+.review-page,.game-page,.notifications-page__content {
   width: min(100% - 40px, 900px);
   max-width: 900px;
   margin: 0 auto;
@@ -5141,7 +5141,7 @@ hr { border-color: var(--color-border); }
   .review-card__game-heading { font-size: 16px; }
   .review-card__text { font-size: 13px; }
   .review-card__author-avatar,.review-card__author-avatar img { width: 34px; height: 34px; }
-.review-page,.game-page,.notifications-page__content,.search-page__container 
+.review-page,.game-page,.notifications-page__content 
 { width: calc(100% - 24px); }
   .notifications-page__heading { margin: 20px 0 14px; }
   .notifications-page__title-group h1 { font-size: 23px; }
