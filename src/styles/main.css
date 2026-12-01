@@ -4753,10 +4753,7 @@ hr { border-color: var(--color-border); }
 .game-page__cover,.review-detail__cover { border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
 .game-page__details,.review-detail__content { padding: 20px 0; }
 .game-page__rate { border-radius: 12px; }
-.notifications-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 18px; }
-.notifications-page__title-group h1 { margin: 0; font-size: 27px; }
-.notifications-page__list { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
-.notifications-page__list .notifications__item-row { padding: 12px 16px; border-bottom: 1px solid var(--color-border); }
+
 .notifications__item { border: 0 !important; background: transparent !important; text-align: left; }
 .notifications__item.is-unread { background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)) !important; }
 .notifications__avatar { border-radius: 50%; }
@@ -6431,6 +6428,8 @@ buttonbutton.profile-page__favorite-slot {
 }
 .notifications__type-icon svg { display: block; width: 12px; height: 12px; }
 .notifications__type-icon--like { color: var(--color-like); }
+.notifications__type-icon--comment,
+.notifications__type-icon--follow { color: var(--color-accent); }
 .notifications__item-content > span,
 .notifications__item-action { font-weight: var(--font-weight-regular); }
 .notifications__item-content strong { color: var(--color-text); font-weight: var(--font-weight-bold); }
