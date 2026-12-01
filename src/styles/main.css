@@ -5724,7 +5724,7 @@ html {
   border-color: var(--color-status-playing-border);
   background: var(--color-status-playing-background);
 }
-.profile-page .review-card__badge--abandoned {
+:is(.feed-list, .profile-page) .review-card__badge--abandoned {
   color: var(--color-danger);
   border-color: color-mix(in srgb, var(--color-danger) 38%, var(--color-border));
   background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
@@ -6630,11 +6630,6 @@ buttonbutton.profile-page__favorite-slot {
   font-weight: 400;
 }
 
-.profile-page .review-card__badge--abandoned {
-  color: var(--color-danger);
-  border-color: color-mix(in srgb, var(--color-danger) 38%, var(--color-border));
-  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
-}
 
 .profile-page .review-card__text {
   margin: 0;
