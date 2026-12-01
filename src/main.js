@@ -1456,6 +1456,7 @@ function setupAdminUsersSection(adminUser) {
 }
 
 async function renderSignedIn(user, initialFeedMode = 'home') {
+  console.debug('[Ludus] renderSignedIn:', user?.id, window.location.hash);
   setupDeveloperInspector();
   // Evita reconstruir o feed quando o Supabase restaura/renova a sessão ao voltar à aba.
   // A tela já está montada e os dados permanecem visíveis, sem piscar para o estado de carregamento.
@@ -3929,9 +3930,12 @@ if (!supabase) {
   let authReady = false;
   supabase.auth.onAuthStateChange((event, session) => {
     authReady = true;
-    if (event === 'SIGNED_IN' && session?.user) renderSignedIn(session.user);
+    console.debug('[Ludus] Evento de autenticação:', event, session?.user?.id || null);
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+      if (activeUser?.id === session.user.id) activeUser = session.user;
+      else renderSignedIn(session.user);
+    }
     if (event === 'SIGNED_OUT') { activeUser = null; renderAuth('welcome'); }
-    if (event === 'INITIAL_SESSION' && session?.user) renderSignedIn(session.user);
   });
 
   Promise.race([
