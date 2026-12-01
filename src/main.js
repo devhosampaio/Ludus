@@ -2717,31 +2717,105 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     <div class="feed-shell">
       ${sharedSideMenuMarkup(currentUser)}
       <main class="feed-center-column feed-main profile-main">
-        <div class="app-topbar app-topbar__content search-topbar">
+        <header class="search-page__header">
           <form class="search-page__form" role="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg>
             <input class="search-page__input" type="search" name="q" placeholder="Buscar jogos ou jogadores..." autocomplete="off" aria-label="Buscar jogos ou jogadores">
+            <button class="search-page__clear" type="button" aria-label="Limpar busca" hidden>×</button>
           </form>
-        </div>
+        </header>
         <div class="feed-main__container search-page__container">
-          <section class="search-page__results" aria-live="polite"></section>
+          <div class="search-page__tabs feed-tabs" role="tablist" aria-label="Filtrar resultados">
+            <button class="feed-tabs__button is-active" type="button" role="tab" aria-selected="true" data-search-filter="all">Tudo</button>
+            <button class="feed-tabs__button" type="button" role="tab" aria-selected="false" data-search-filter="games">Jogos</button>
+            <button class="feed-tabs__button" type="button" role="tab" aria-selected="false" data-search-filter="users">Jogadores</button>
+          </div>
+          <section class="search-page__results" aria-live="polite">
+            <div class="search-page__initial">
+              <strong>Busque jogos e jogadores</strong>
+              <span>Digite pelo menos 2 letras.</span>
+            </div>
+          </section>
         </div>
       </main>
       <footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer>
     </div>`;
   setupSharedSideMenu(currentUser);
   const form = app.querySelector('.search-page__form');
-  const input = form?.querySelector('input');
+  const input = form?.querySelector('.search-page__input');
+  const clearButton = form?.querySelector('.search-page__clear');
   const results = app.querySelector('.search-page__results');
-  if (!input || !results) return;
+  const tabs = app.querySelector('.search-page__tabs');
+  if (!input || !results || !tabs) return;
   input.value = initialQuery;
   let timer = null;
   let sequence = 0;
+  let activeFilter = 'all';
+  let lastResults = null;
+
+  const updateClearButton = () => { clearButton.hidden = !input.value; };
+  const renderState = () => {
+    tabs.querySelectorAll('[data-search-filter]').forEach((tab) => {
+      const selected = tab.dataset.searchFilter === activeFilter;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+    });
+  };
+  const renderInitial = () => {
+    results.innerHTML = '<div class="search-page__initial"><strong>Busque jogos e jogadores</strong><span>Digite pelo menos 2 letras.</span></div>';
+  };
+  const renderLoading = () => {
+    results.innerHTML = '<div class="search-page__skeleton" aria-label="Carregando resultados">' +
+      Array.from({ length: 3 }, () => '<div class="search-page__skeleton-row"><span></span><div><i></i><i></i></div></div>').join('') +
+      '</div>';
+  };
+  const renderResults = (state) => {
+    const { users, games, usersError, gamesError, query } = state;
+    const userMarkup = users.map((profile) => {
+      const avatar = profile.avatar_url
+        ? '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">'
+        : profilePlaceholderMarkup();
+      return '<button class="search-result search-result--user" type="button" data-search-username="' + escapeHTML(profile.username) + '">' +
+        '<span class="search-result__avatar">' + avatar + '</span><span class="search-result__info"><strong>' + escapeHTML(profile.username) + '</strong><small>@' + escapeHTML(profile.username) + '</small>' +
+        (profile.bio ? '<span class="search-result__bio">' + escapeHTML(profile.bio) + '</span>' : '') + '</span></button>';
+    }).join('');
+    const gameMarkup = games.slice(0, 12).map((game) => {
+      const date = Number(game.release_date);
+      const year = Number(game.release_year) || (Number.isFinite(date) && date > 0 ? new Date(date * 1000).getUTCFullYear() : null);
+      const cover = game.cover_url
+        ? '<img src="' + escapeHTML(game.cover_url) + '" alt="" loading="lazy">'
+        : '<span class="search-result__cover-empty" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>';
+      return '<button class="search-result search-result--game" type="button" data-search-game-id="' + Number(game.id) + '" data-search-game-name="' + escapeHTML(game.name) + '" data-search-game-year="' + (year || '') + '">' +
+        '<span class="search-result__cover">' + cover + '</span><span class="search-result__info"><strong>' + escapeHTML(game.name) + (year ? ' <small class="search-result__year">(' + year + ')</small>' : '') + '</strong></span></button>';
+    }).join('');
+
+    const groups = [];
+    const addGroup = (label, markup, error, emptyMessage) => {
+      if (error) {
+        groups.push((activeFilter === 'all' ? '<p class="search-page__group-label">' + label + '</p>' : '') +
+          '<p class="search-page__status">' + emptyMessage + '</p>');
+      } else if (markup) {
+        groups.push((activeFilter === 'all' ? '<p class="search-page__group-label">' + label + '</p>' : '') +
+          '<div class="search-results-group">' + markup + '</div>');
+      }
+    };
+    if (activeFilter !== 'games') addGroup('Jogadores', userMarkup, usersError, 'Não foi possível buscar jogadores agora.');
+    if (activeFilter !== 'users') addGroup('Jogos', gameMarkup, gamesError, 'Não foi possível buscar jogos agora.');
+    const visibleItems = (activeFilter === 'games' ? games.length : activeFilter === 'users' ? users.length : users.length + games.length);
+    const visibleError = (activeFilter === 'games' ? gamesError : activeFilter === 'users' ? usersError : usersError && gamesError);
+    if (!visibleItems && !visibleError) {
+      results.innerHTML = '<div class="search-page__empty"><strong>Nenhum resultado para "' + escapeHTML(query) + '"</strong><span>Confira a grafia ou tente outro nome.</span></div>';
+      return;
+    }
+    results.innerHTML = groups.join('');
+  };
+
   const runSearch = async () => {
     const query = input.value.trim();
     const currentSequence = ++sequence;
-    if (query.length < 2) { results.innerHTML = ''; return; }
-    results.innerHTML = '<p class="search-page__status">Buscando...</p>';
+    updateClearButton();
+    if (query.length < 2) { lastResults = null; renderInitial(); return; }
+    renderLoading();
     const safeQuery = query.replace(/[%,()]/g, ' ').trim();
     const [usersResult, gamesResult] = await Promise.all([
       supabase.from('profiles').select('username, display_name, avatar_url, bio')
@@ -2749,28 +2823,35 @@ async function renderSearchPage(currentUser, initialQuery = '') {
       supabase.functions.invoke('steamgriddb', { body: { action: 'search', query } })
     ]);
     if (currentSequence !== sequence || input.value.trim() !== query) return;
-    const users = usersResult.data || [];
-    const games = gamesResult.data?.data || [];
-    const userMarkup = users.map((profile) => {
-      const avatar = profile.avatar_url
-        ? '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">'
-        : profilePlaceholderMarkup();
-      return '<button class="search-result search-result--user" type="button" data-search-username="' + escapeHTML(profile.username) + '">' +
-        '<span class="search-result__avatar">' + avatar + '</span><span class="search-result__info"><strong>' + escapeHTML(profile.username) + '</strong><small>@' + escapeHTML(profile.username) + '</small></span></button>';
-    }).join('');
-    const gameMarkup = games.slice(0, 12).map((game) => {
-      const date = Number(game.release_date);
-      const year = Number.isFinite(date) && date > 0 ? new Date(date * 1000).getUTCFullYear() : null;
-      return '<button class="search-result search-result--game" type="button" data-search-game-id="' + Number(game.id) + '" data-search-game-name="' + escapeHTML(game.name) + '" data-search-game-year="' + (year || '') + '">' +
-        '<span class="search-result__info"><strong>' + escapeHTML(game.name) + '</strong><small>' + (year || 'Ano não informado') + '</small></span></button>';
-    }).join('');
-    results.innerHTML = (userMarkup ? '<div class="search-results-group">' + userMarkup + '</div>' : '') +
-      (gameMarkup ? '<div class="search-results-group">' + gameMarkup + '</div>' : '') +
-      (!userMarkup && !gameMarkup ? '<p class="search-page__status">Nenhum resultado encontrado.</p>' : '');
+    lastResults = {
+      query,
+      users: usersResult.data || [],
+      games: gamesResult.data?.data || [],
+      usersError: Boolean(usersResult.error),
+      gamesError: Boolean(gamesResult.error || gamesResult.data?.error)
+    };
+    renderResults(lastResults);
   };
   input.addEventListener('input', () => {
+    updateClearButton();
     clearTimeout(timer);
     timer = setTimeout(runSearch, 300);
+  });
+  clearButton.addEventListener('click', () => {
+    input.value = '';
+    updateClearButton();
+    clearTimeout(timer);
+    sequence += 1;
+    lastResults = null;
+    renderInitial();
+    input.focus();
+  });
+  tabs.addEventListener('click', (event) => {
+    const tab = event.target.closest('[data-search-filter]');
+    if (!tab) return;
+    activeFilter = tab.dataset.searchFilter;
+    renderState();
+    if (lastResults) renderResults(lastResults);
   });
   form.addEventListener('submit', (event) => { event.preventDefault(); clearTimeout(timer); runSearch(); });
   results.addEventListener('click', async (event) => {
@@ -2788,8 +2869,9 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     }
     navigateToGame(currentUser, data.game.id);
   });
+  updateClearButton();
   if (initialQuery.trim()) runSearch();
-  else input.focus();
+  else { renderInitial(); input.focus(); }
 }
 
 function navigateToNotifications(currentUser) {
