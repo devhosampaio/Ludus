@@ -180,6 +180,7 @@ async function setupNotifications(user) {
       .eq('recipient_id', user.id).is('read_at', null);
     if (error) console.error('[Ludus] Falha ao marcar notificações como lidas:', error);
     await refresh();
+    if (button !== pageReadAll) button.disabled = false;
   };
 
   pageReadAll?.addEventListener('click', () => markAllAsRead(pageReadAll));
