@@ -3424,7 +3424,7 @@ function settingsPageMarkup() {
               <h3>Tema escuro</h3>
               <p>Alterna entre o tema claro e o escuro.</p>
             </div>
-            <button class="settings-page__theme-toggle" type="button" data-theme-toggle data-theme-switch aria-label="Tema escuro" aria-pressed="false" role="switch">
+            <button class="settings-page__theme-toggle" type="button" data-theme-toggle data-theme-switch aria-label="Tema escuro" aria-pressed="false">
               <span class="settings-page__switch-track" aria-hidden="true"><span class="settings-page__switch-thumb"></span></span>
             </button>
           </div>
