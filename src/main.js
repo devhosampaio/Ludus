@@ -97,7 +97,10 @@ function notificationTypeIconMarkup(type) {
     new_follower: '<path d="M15 19v-1.2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V19"/><circle cx="9" cy="7" r="3.5"/><path d="M19 8v6m-3-3h6"/>'
   };
   const icon = icons[type] || '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>';
-  return '<span class="notifications__type-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>';
+  const modifier = type === 'review_liked' ? ' notifications__type-icon--like'
+    : type === 'review_commented' ? ' notifications__type-icon--comment'
+      : type === 'new_follower' ? ' notifications__type-icon--follow' : '';
+  return '<span class="notifications__type-icon' + modifier + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>';
 }
 
 function notificationControlMarkup() {
