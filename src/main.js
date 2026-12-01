@@ -337,7 +337,7 @@ function sharedSideMenuMarkup(user) {
         <span class="side-menu__notification-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="side-menu__notification-dot" data-side-notification-dot hidden></span></span>
         <span>Notificações</span>
       </button>
-      <button class="side-menu__item" type="button" data-side-settings><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.5-1.1-1.8-3.1-1.8.7a7.8 7.8 0 0 0-2.6-1.5L14.4 3h-4.8L9.3 5.5a7.8 7.8 0 0 0-2.6 1.5l-1.8-.7-1.8 3.1 1.5 1.1a7.7 7.7 0 0 0 0 3l-1.5 1.1 1.8 3.1 1.8-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2.5h4.8l.3-2.5a7.8 7.8 0 0 0 2.6-1.5l1.8.7 1.8-3.1Z"/></svg><span>Configurações</span></button>
+      <button class="side-menu__item" type="button" data-side-settings data-nav-route="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.5-1.1-1.8-3.1-1.8.7a7.8 7.8 0 0 0-2.6-1.5L14.4 3h-4.8L9.3 5.5a7.8 7.8 0 0 0-2.6 1.5l-1.8-.7-1.8 3.1 1.5 1.1a7.7 7.7 0 0 0 0 3l-1.5 1.1 1.8 3.1 1.8-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2.5h4.8l.3-2.5a7.8 7.8 0 0 0 2.6-1.5l1.8.7 1.8-3.1Z"/></svg><span>Configurações</span></button>
       <button class="side-menu__item" type="button" data-feed-mode="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg><span>Listas salvas</span></button>
       <button class="side-menu__item" type="button" data-side-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Avaliar</span></button>
     </nav>
@@ -483,7 +483,7 @@ function setupMobileDrawer(user, profile = null) {
   drawer.querySelector('[data-drawer-saved]')?.addEventListener('click', () => { close(); navigateToFeed(user, 'saved'); });
   drawer.querySelector('[data-drawer-settings]')?.addEventListener('click', () => {
     close();
-    openSettingsPage(user);
+    navigateToSettings(user);
   });
   drawer.querySelector('[data-drawer-review]')?.addEventListener('click', () => {
     close();
@@ -1085,6 +1085,7 @@ function syncNavigationActiveState(root = app) {
     if (route === 'profile') return hash.startsWith('#/perfil/');
     if (route === 'search') return hash === '#/buscar';
     if (route === 'notifications') return hash === '#/notificacoes';
+    if (route === 'settings') return hash === '#/configuracoes';
     return false;
   };
 
@@ -1148,6 +1149,17 @@ async function setupSharedSideMenu(user, profile = null) {
   app.querySelector('[data-bottom-review]')?.addEventListener('click', () => openReviewComposer(user));
   app.querySelector('[data-bottom-profile]')?.addEventListener('click', openOwnProfile);
   app.querySelector('[data-notifications-toggle]')?.addEventListener('click', () => navigateToNotifications(user));
+  app.querySelector('[data-account-settings]')?.addEventListener('click', () => {
+    const accountDetails = app.querySelector('[data-account-details]');
+    if (accountDetails) accountDetails.open = false;
+    navigateToSettings(user);
+  });
+
+  if (!app.querySelector('[data-feed-list]')) {
+    app.querySelectorAll('.feed-center-column [data-feed-mode]').forEach((button) => {
+      button.addEventListener('click', () => navigateToFeed(user, button.dataset.feedMode || 'home'));
+    });
+  }
 
   setupNotifications(user);
   if (!profile) profile = await getOwnProfile(user);
@@ -1475,6 +1487,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       !getProfileUsernameFromLocation() && !getGameIdFromLocation() && !getReviewIdFromLocation() && !getReviewReportIdFromLocation() && !isAdminRoute()) return;
   activeUser = user;
   if (isAdminRoute()) { await renderAdminPage(user); return; }
+  if (window.location.hash === '#/configuracoes') { renderSettingsPage(user); return; }
   const reportRouteId = getReviewReportIdFromLocation();
   if (reportRouteId) { renderReviewReportPage(user, reportRouteId); return; }
   const reviewRouteId = getReviewIdFromLocation();
@@ -1546,10 +1559,6 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   app.querySelector('[data-open-own-profile]')?.addEventListener('click', () => {
     closeAccountMenu();
     if (profileResult.data?.username) navigateToProfile(user, profileResult.data.username);
-  });
-  app.querySelector('[data-account-settings]')?.addEventListener('click', () => {
-    closeAccountMenu();
-    openSettingsPage(user);
   });
   app.querySelector('[data-signout]')?.addEventListener('click', async () => {
     try { await signOut(); renderAuth('welcome'); }
@@ -1754,7 +1763,10 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       button.setAttribute('aria-selected', String(active));
     });
     app.querySelectorAll('.side-menu__item[data-feed-mode]').forEach((button) => {
-      button.classList.toggle('is-active', button.dataset.feedMode === mode);
+      const active = button.dataset.feedMode === mode;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
     });
 
     if (!visibleReviews.length) {
@@ -3291,10 +3303,8 @@ async function renderProfilePage(currentUser, username) {
   }
 
 }
-async function openSettingsPage(user) {
-  const existing = app.querySelector('.feed-main__container');
-  if (!existing) return;
-  existing.innerHTML = `
+function settingsPageMarkup() {
+  return `
     <section class="settings-page" aria-labelledby="settings-page-title">
       <p class="eyebrow">PREFERÊNCIAS DO LUDUS</p>
       <h2 id="settings-page-title">Configurações<span>.</span></h2>
@@ -3310,7 +3320,30 @@ async function openSettingsPage(user) {
         <button type="button" data-settings-back>Voltar</button>
       </div>
     </section>`;
-  existing.querySelector('[data-settings-back]')?.addEventListener('click', () => navigateToFeed(user));
+}
+
+function renderSettingsPage(user) {
+  app.innerHTML = `
+    <div class="feed-shell">
+      ${sharedSideMenuMarkup(user)}
+      <main class="feed-center-column feed-main profile-main">
+        ${sharedFeedHeaderMarkup()}
+        <div class="feed-main__container">${settingsPageMarkup()}</div>
+      </main>
+    </div>`;
+  app.querySelector('[data-settings-back]')?.addEventListener('click', () => navigateToFeed(user));
+  setupSharedSideMenu(user);
+}
+
+function navigateToSettings(user) {
+  const nextHash = '#/configuracoes';
+  if (window.location.hash !== nextHash) window.history.pushState({ page: 'settings' }, '', nextHash);
+  renderSettingsPage(user);
+  triggerPageTransition();
+}
+
+function openSettingsPage(user) {
+  navigateToSettings(user);
 }
 
 async function openProfileEditor(user, profile) {
@@ -3510,6 +3543,7 @@ async function openProfileEditor(user, profile) {
 
       const { error: updateError } = await supabase.from('profiles').update(updates).eq('id', user.id);
       if (updateError) throw updateError;
+      ownProfileCache.delete(user.id);
       window.history.replaceState({ page: 'profile' }, '', '#/perfil/' + encodeURIComponent(username));
       await renderProfilePage(user, username);
     } catch (error) {
@@ -3965,5 +3999,6 @@ window.addEventListener('hashchange', () => {
   else if (reviewId) renderReviewPage(activeUser, reviewId);
   else if (window.location.hash === '#/buscar') renderSearchPage(activeUser);
   else if (window.location.hash === '#/notificacoes') renderNotificationsPage(activeUser);
+  else if (window.location.hash === '#/configuracoes') renderSettingsPage(activeUser);
   else renderSignedIn(activeUser);
 });
