@@ -2802,7 +2802,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     if (activeFilter !== 'games') addGroup('Jogadores', userMarkup, usersError, 'Não foi possível buscar jogadores agora.');
     if (activeFilter !== 'users') addGroup('Jogos', gameMarkup, gamesError, 'Não foi possível buscar jogos agora.');
     const visibleItems = (activeFilter === 'games' ? games.length : activeFilter === 'users' ? users.length : users.length + games.length);
-    const visibleError = (activeFilter === 'games' ? gamesError : activeFilter === 'users' ? usersError : usersError && gamesError);
+    const visibleError = (activeFilter === 'games' ? gamesError : activeFilter === 'users' ? usersError : usersError || gamesError);
     if (!visibleItems && !visibleError) {
       results.innerHTML = '<div class="search-page__empty"><strong>Nenhum resultado para "' + escapeHTML(query) + '"</strong><span>Confira a grafia ou tente outro nome.</span></div>';
       return;
