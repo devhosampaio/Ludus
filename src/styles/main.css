@@ -6231,14 +6231,9 @@ buttonbutton.profile-page__favorite-slot {
   margin: 0;
   padding: var(--space-md) 0;
   border: 0;
-  border-bottom: var(--border-width) solid var(--color-border);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.profile-page__list-card:last-child {
-  border-bottom: 0;
 }
 
 .profile-page__list-covers {
@@ -6527,13 +6522,6 @@ buttonbutton.profile-page__favorite-slot {
   padding-bottom: 20px;
 }
 
-.profile-page__list-card {
-  border: 0;
-}
-
-.profile-page__list-card:last-child {
-  border: 0;
-}
 
 .profile-page__list-covers {
   flex: 0 0 56px;
