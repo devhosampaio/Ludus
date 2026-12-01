@@ -2004,9 +2004,6 @@ select {
 @media (max-width: 767px) {
 }
 
-@media (max-width: 767px) {
-}
-
 
 @media (max-width: 767px) {
 }
@@ -6001,8 +5998,8 @@ html {
 .profile-page__lists-heading-actions button,
 .profile-page__favorite-actions button,
 .profile-page__lists-actions button,
-.profile-page__icon-action,
-.profile-page__favorite-slot {
+button.profile-page__icon-action,
+button.profile-page__favorite-slot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6197,7 +6194,7 @@ html {
   right: var(--space-xs);
 }
 
-button.profile-page__favorite-slot {
+buttonbutton.profile-page__favorite-slot {
   display: grid;
   width: 100%;
   aspect-ratio: 2 / 3;
