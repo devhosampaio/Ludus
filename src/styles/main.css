@@ -5667,8 +5667,8 @@ html {
 .feed-list .review-card__rating-stars .fa-star-half-stroke,
 .feed-list .review-card__rating-stars .fa-star { color: #D5A64A; }
 .feed-list .review-card__rating-stars .fa-regular { color: var(--color-text-muted); }
-.feed-list .review-card__rating-value { color: var(--color-text); font-size: var(--font-size-14); font-weight: 700; }
-.feed-list .review-card__badge { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: var(--font-size-12); line-height: 1.4; }
+:is(.feed-list, .profile-page) .review-card__rating-value { color: var(--color-text); font-size: var(--font-size-14); font-weight: 700; }
+:is(.feed-list, .profile-page) .review-card__badge { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: var(--font-size-12); line-height: 1.4; }
 .feed-list .review-card__text-wrap { margin: var(--space-sm) 0 0 !important; padding: 0 !important; }
 .feed-list .review-card__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 0 !important; line-height: var(--line-height-normal); }
 .feed-list .review-card__text.is-expanded { display: block; overflow: visible; }
@@ -5699,35 +5699,35 @@ html {
 /* Ajustes pontuais solicitados para os cards do feed. */
 
 
-.feed-list .review-card__badge {
+:is(.feed-list, .profile-page) .review-card__badge {
   padding: 3px 10px !important;
   border: 1px solid var(--color-border);
   border-radius: 6px !important;
   font-size: 12px !important;
   line-height: 1.4;
 }
-.feed-list .review-card__badge--liked {
+:is(.feed-list, .profile-page) .review-card__badge--liked {
   color: var(--color-text);
   border-color: var(--color-border);
   background: var(--color-surface);
   font-weight: 600;
 }
 
-.feed-list .review-card__badge--completed {
+:is(.feed-list, .profile-page) .review-card__badge--completed {
   color: var(--color-status-completed-text);
   border-color: var(--color-status-completed-border);
   background: var(--color-status-completed-background);
 }
 
-.feed-list .review-card__badge--playing {
+:is(.feed-list, .profile-page) .review-card__badge--playing {
   color: var(--color-status-playing-text);
   border-color: var(--color-status-playing-border);
   background: var(--color-status-playing-background);
 }
-.feed-list .review-card__badge--abandoned {
-  color: #D96C55;
-  border-color: rgba(217, 108, 85, .38);
-  background: rgba(217, 108, 85, .12);
+.profile-page .review-card__badge--abandoned {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 38%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
 }
 .feed-list .review-card__game-heading {
   font-size: 18px !important;
@@ -6373,40 +6373,6 @@ buttonbutton.profile-page__favorite-slot {
   gap: var(--space-xs);
 }
 
-.profile-page__published-review-title {
-  color: var(--color-text);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
-}
-
-.profile-page__published-review-year {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-regular);
-}
-
-.profile-page__published-review-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.profile-page__published-review-rating {
-  color: var(--color-rating);
-  font-weight: var(--font-weight-bold);
-}
-
-.profile-page__published-review-text {
-  margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
-  overflow-wrap: anywhere;
-}
-
 .profile-page__section-heading {
   margin: var(--space-xl) 0 var(--space-md);
 }
@@ -6549,5 +6515,146 @@ buttonbutton.profile-page__favorite-slot {
 .profile-page .profile-page__icon-action:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
   outline-offset: 2px;
+}
+
+
+/* Acabamento final do perfil: tokens e componentes compartilhados com o feed. */
+.profile-page {
+  --profile-poster-radius: 8px;
+}
+
+.profile-page__stats {
+  padding-bottom: 20px;
+}
+
+.profile-page__list-card {
+  border: 0;
+}
+
+.profile-page__list-card:last-child {
+  border: 0;
+}
+
+.profile-page__list-covers {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+}
+
+.profile-page__list-info p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.profile-page__published-review {
+  padding: var(--space-lg) 0;
+}
+
+.profile-page__published-review-cover {
+  flex: 0 0 78px;
+  width: 78px;
+  height: 110px;
+  aspect-ratio: auto;
+  border-radius: 8px;
+}
+
+.profile-page__published-review-cover img,
+.profile-page__published-review-cover-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.profile-page .review-card__cover {
+  width: 78px;
+  height: 110px;
+  max-height: 110px;
+  border: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.profile-page .review-card__game-heading {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.profile-page .review-card__game-year {
+  margin-left: 0;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.profile-page .review-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.profile-page .review-card__rating-stars {
+  color: var(--color-rating);
+  font-size: 14px;
+}
+
+.profile-page .review-card__rating-stars .fa-star,
+.profile-page .review-card__rating-stars .fa-star-half-stroke,
+.profile-page .review-card__rating-stars .fa-regular {
+  color: var(--color-rating);
+}
+
+.profile-page .review-card__rating-value {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-page .review-card__timestamp {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.profile-page .review-card__badge--abandoned {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 38%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+}
+
+.profile-page .review-card__text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .profile-page__list-covers {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .profile-page__published-review-cover {
+    flex-basis: 78px;
+    width: 78px;
+    height: 110px;
+  }
 }
 
