@@ -90,6 +90,16 @@ function statusLabel(status) {
 
 let notificationChannel = null;
 
+function notificationTypeIconMarkup(type) {
+  const icons = {
+    review_liked: '<path d="M20.8 8.8c0 5.1-8.8 10.2-8.8 10.2S3.2 13.9 3.2 8.8A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 8.8 2.2Z"/>',
+    review_commented: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/>',
+    new_follower: '<path d="M15 19v-1.2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V19"/><circle cx="9" cy="7" r="3.5"/><path d="M19 8v6m-3-3h6"/>'
+  };
+  const icon = icons[type] || '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>';
+  return '<span class="notifications__type-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>';
+}
+
 function notificationControlMarkup() {
   return '<div class="notifications bottom-nav__notifications" data-notifications>' +
     '<button class="notifications__trigger bottom-nav__item" type="button" data-notifications-toggle aria-label="Notificações" aria-expanded="false" title="Notificações">' +
@@ -146,13 +156,15 @@ async function setupNotifications(user) {
         ? 'curtiu sua avaliação.'
         : item.type === 'review_commented'
           ? 'comentou sua avaliação.'
-          : 'começou a seguir você.';
+          : item.type === 'new_follower'
+            ? 'começou a seguir você.'
+            : 'gerou uma notificação.';
       const avatar = item.profiles?.avatar_url
         ? '<img src="' + escapeHTML(item.profiles.avatar_url) + '" alt="">'
         : profilePlaceholderMarkup();
       return '<div class="notifications__item-row"><button class="notifications__item' + (item.read_at ? '' : ' is-unread') + '" type="button" data-notification-id="' + item.id + '" data-notification-type="' + item.type + '" data-review-id="' + (item.review_id || '') + '" data-actor-username="' + escapeHTML(username) + '">' +
-        '<span class="notifications__avatar" aria-hidden="true">' + avatar + '</span><span class="notifications__item-content"><span><strong>' + escapeHTML(actor) + '</strong> ' + message + '</span><time>' + formatDate(item.created_at) + '</time></span></button>' +
-        '<button class="notifications__delete" type="button" data-delete-notification="' + item.id + '" aria-label="Excluir notificação" title="Excluir notificação">×</button></div>';
+        '<span class="notifications__avatar" aria-hidden="true">' + avatar + notificationTypeIconMarkup(item.type) + '</span><span class="notifications__item-content"><span><strong>' + escapeHTML(actor) + '</strong> <span class="notifications__item-action">' + message + '</span></span><time>' + formatDate(item.created_at) + '</time></span></button>' +
+        '<button class="notifications__delete" type="button" data-delete-notification="' + item.id + '" aria-label="Excluir notificação" title="Excluir notificação"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>';
     }).join('');
   };
   root._refreshNotifications = refresh;
