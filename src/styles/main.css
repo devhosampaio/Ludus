@@ -6351,19 +6351,14 @@ buttonbutton.profile-page__favorite-slot {
   box-shadow: none;
 }
 
-.profile-page__published-review-cover img,
-.profile-page__published-review-cover-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.profile-page__published-review-cover img {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
   border-radius: var(--profile-poster-radius);
   background: var(--color-surface-hover);
-  color: var(--color-text-muted);
   object-fit: cover;
-  text-align: center;
 }
 
 .profile-page__published-review-content {
@@ -6376,26 +6371,6 @@ buttonbutton.profile-page__favorite-slot {
 
 .profile-page__section-heading {
   margin: var(--space-xl) 0 var(--space-md);
-}
-
-.profile-page__review {
-  display: flex;
-  gap: var(--space-md);
-  padding: var(--space-md) 0;
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.profile-page__review-cover {
-  width: var(--space-4xl);
-  flex: 0 0 var(--space-4xl);
-  border: 0;
-  border-radius: var(--profile-poster-radius);
-  box-shadow: none;
-  object-fit: cover;
-}
-
-.profile-page__review-content {
-  min-width: 0;
 }
 
 @media (max-width: 767px) {
@@ -6557,8 +6532,7 @@ buttonbutton.profile-page__favorite-slot {
   border-radius: 8px;
 }
 
-.profile-page__published-review-cover img,
-.profile-page__published-review-cover-empty {
+ .profile-page__published-review-cover img {
   display: block;
   width: 100%;
   height: 100%;
