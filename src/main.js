@@ -11,9 +11,10 @@ function applyTheme(theme) {
   const nextTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = nextTheme;
   try { localStorage.setItem(THEME_STORAGE_KEY, nextTheme); } catch {}
-  document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+  document.querySelectorAll('[data-theme-toggle], [data-theme-switch]').forEach((button) => {
     const isDark = nextTheme === 'dark';
     button.setAttribute('aria-pressed', String(isDark));
+    if (button.hasAttribute('data-theme-switch')) return;
     const label = button.querySelector('[data-theme-label]');
     if (label) label.textContent = isDark ? 'Tema claro' : 'Tema escuro';
     const icon = button.querySelector('svg, i');
@@ -30,7 +31,7 @@ function applyTheme(theme) {
 }
 applyTheme(getCurrentTheme());
 document.addEventListener('click', (event) => {
-  const toggle = event.target.closest('[data-theme-toggle]');
+  const toggle = event.target.closest('[data-theme-toggle], [data-theme-switch]');
   if (!toggle) return;
   applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
 });
