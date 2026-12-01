@@ -6502,5 +6502,9 @@ button.profile-page__back-button:active {
     flex-basis: 82px;
     width: 82px;
   }
+
+  .profile-page__published-review-title {
+    font-size: var(--font-size-md);
+  }
 }
 
