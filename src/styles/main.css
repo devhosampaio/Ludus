@@ -6488,7 +6488,7 @@ buttonbutton.profile-page__favorite-slot {
   box-shadow: none;
   color: var(--color-accent);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -6713,7 +6713,7 @@ buttonbutton.profile-page__favorite-slot {
   box-shadow: none;
   color: var(--color-accent);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
 }
 .notifications-page .notifications-page__list .notifications__retry:hover,
 .notifications-page .notifications-page__list .notifications__retry:focus-visible {
