@@ -4754,8 +4754,8 @@ hr { border-color: var(--color-border); }
 .game-page__details,.review-detail__content { padding: 20px 0; }
 .game-page__rate { border-radius: 12px; }
 
-.notifications__item { border: 0 !important; background: transparent !important; text-align: left; }
-.notifications__item.is-unread { background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)) !important; }
+.notifications__item { border: 0; background: transparent; text-align: left; }
+.notifications__item.is-unread { background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)); }
 .notifications__avatar { border-radius: 50%; }
 
 /* Authentication and public landing */
