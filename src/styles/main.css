@@ -6716,10 +6716,10 @@ buttonbutton.profile-page__favorite-slot {
 
 
 /* Configurações — página plana, alinhada à coluna do feed. */
-.settings-page-shell .profile-page__back-button { display: none !important; }
+.settings-page-shell .profile-page__back-button { display: none; }
 @media (min-width: 768px) {
-  .settings-page-shell .app-topbar { display: none !important; }
-  .settings-page-shell .profile-page__back-button { display: inline-flex !important; }
+  .settings-page-shell .app-topbar { display: none; }
+  .settings-page-shell .profile-page__back-button { display: inline-flex; }
 }
 .settings-page-shell [data-settings-back] {
   position: fixed;
