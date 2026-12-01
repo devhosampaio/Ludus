@@ -5855,29 +5855,6 @@ html {
 }
 
 /* Preserva o botão de retorno da tela de notificações. */
-.notifications-page [data-notifications-back] {
-  position: fixed;
-  top: var(--space-sm);
-  left: 15px;
-  z-index: 103;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  border: var(--border-width) solid var(--color-text-subtle);
-  border-radius: var(--radius-round);
-  background: transparent;
-  box-shadow: none;
-  color: var(--color-text-subtle);
-}
-
-.notifications-page [data-notifications-back] i {
-  color: var(--color-text-subtle);
-  font-size: var(--font-size-lg);
-}
-
 /* Perfil — apresentação plana, alinhada à linguagem do feed. */
 .profile-page {
   --profile-poster-radius: 7px;
@@ -6430,24 +6407,6 @@ buttonbutton.profile-page__favorite-slot {
   overflow-wrap: anywhere;
 }
 
-.feed-shell--profile button.profile-page__back-button,
-.feed-shell--profile button.profile-page__back-button:hover,
-.feed-shell--profile button.profile-page__back-button:focus,
-.feed-shell--profile button.profile-page__back-button:active {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--space-4xl);
-  height: var(--space-4xl);
-  padding: var(--space-sm);
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  box-shadow: none;
-  color: var(--color-text-muted);
-}
-
 .profile-page__section-heading {
   margin: var(--space-xl) 0 var(--space-md);
 }
@@ -6530,5 +6489,65 @@ buttonbutton.profile-page__favorite-slot {
   .profile-page__published-review-title {
     font-size: var(--font-size-md);
   }
+}
+
+/* Botão de voltar compartilhado entre páginas. */
+.profile-page__back-button {
+  position: fixed;
+  top: var(--space-sm);
+  left: 15px;
+  z-index: 103;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-text-subtle);
+  border-radius: var(--radius-round);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-subtle);
+}
+
+.profile-page__back-button i {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-lg);
+}
+
+/* Ações de seção do perfil no padrão dos botões textuais de Notificações. */
+.profile-page .profile-page__icon-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  min-height: 36px;
+  height: auto;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.profile-page .profile-page__icon-action:hover,
+.profile-page .profile-page__icon-action:focus-visible {
+  border: 0;
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.profile-page .profile-page__icon-action:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 2px;
 }
 
