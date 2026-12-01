@@ -164,7 +164,7 @@ async function setupNotifications(user) {
       const avatar = item.profiles?.avatar_url
         ? '<img src="' + escapeHTML(item.profiles.avatar_url) + '" alt="">'
         : profilePlaceholderMarkup();
-      return '<div class="notifications__item-row"><button class="notifications__item' + (item.read_at ? '' : ' is-unread') + '" type="button" data-notification-id="' + item.id + '" data-notification-type="' + item.type + '" data-review-id="' + (item.review_id || '') + '" data-actor-username="' + escapeHTML(username) + '">' +
+      return '<div class="notifications__item-row' + (item.read_at ? '' : ' is-unread') + '"><button class="notifications__item' + (item.read_at ? '' : ' is-unread') + '" type="button" data-notification-id="' + item.id + '" data-notification-type="' + item.type + '" data-review-id="' + (item.review_id || '') + '" data-actor-username="' + escapeHTML(username) + '">' +
         '<span class="notifications__avatar" aria-hidden="true">' + avatar + notificationTypeIconMarkup(item.type) + '</span><span class="notifications__item-content"><span><strong>' + escapeHTML(actor) + '</strong> <span class="notifications__item-action">' + message + '</span></span><time>' + formatDate(item.created_at) + '</time></span></button>' +
         '<button class="notifications__delete" type="button" data-delete-notification="' + item.id + '" aria-label="Excluir notificação" title="Excluir notificação"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>';
     }).join('');
