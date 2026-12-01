@@ -11,9 +11,10 @@ function applyTheme(theme) {
   const nextTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = nextTheme;
   try { localStorage.setItem(THEME_STORAGE_KEY, nextTheme); } catch {}
-  document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+  document.querySelectorAll('[data-theme-toggle], [data-theme-switch]').forEach((button) => {
     const isDark = nextTheme === 'dark';
     button.setAttribute('aria-pressed', String(isDark));
+    if (button.hasAttribute('data-theme-switch')) return;
     const label = button.querySelector('[data-theme-label]');
     if (label) label.textContent = isDark ? 'Tema claro' : 'Tema escuro';
     const icon = button.querySelector('svg, i');
@@ -30,7 +31,7 @@ function applyTheme(theme) {
 }
 applyTheme(getCurrentTheme());
 document.addEventListener('click', (event) => {
-  const toggle = event.target.closest('[data-theme-toggle]');
+  const toggle = event.target.closest('[data-theme-toggle], [data-theme-switch]');
   if (!toggle) return;
   applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
 });
@@ -3411,32 +3412,40 @@ async function renderProfilePage(currentUser, username) {
 function settingsPageMarkup() {
   return `
     <section class="settings-page" aria-labelledby="settings-page-title">
-      <p class="eyebrow">PREFERÊNCIAS DO LUDUS</p>
-      <h2 id="settings-page-title">Configurações<span>.</span></h2>
-      <div class="settings-page__section">
-        <h3>Aparência</h3>
-        <p>Personalize a aparência do Ludus.</p>
-        <button class="settings-page__theme-toggle" type="button" data-theme-toggle aria-pressed="false">
-          <i class="fa-solid fa-moon" aria-hidden="true"></i>
-          <span data-theme-label>Tema escuro</span>
-        </button>
-      </div>
-      <div class="profile-editor__actions">
-        <button type="button" data-settings-back>Voltar</button>
-      </div>
+      <header class="settings-page__heading">
+        <h1 id="settings-page-title">Configurações</h1>
+        <p>Personalize o Ludus.</p>
+      </header>
+      <section class="settings-page__section" aria-labelledby="settings-appearance-title">
+        <h2 class="settings-page__section-label" id="settings-appearance-title">Aparência</h2>
+        <div class="settings-page__rows">
+          <div class="settings-page__row">
+            <div class="settings-page__copy">
+              <h3>Tema escuro</h3>
+              <p>Alterna entre o tema claro e o escuro.</p>
+            </div>
+            <button class="settings-page__theme-toggle" type="button" data-theme-toggle data-theme-switch aria-label="Tema escuro" aria-pressed="false">
+              <span class="settings-page__switch-track" aria-hidden="true"><span class="settings-page__switch-thumb"></span></span>
+            </button>
+          </div>
+        </div>
+      </section>
     </section>`;
 }
 
 function renderSettingsPage(user) {
   app.innerHTML = `
-    <div class="feed-shell">
+    <div class="feed-shell settings-page-shell">
       ${sharedSideMenuMarkup(user)}
-      <main class="feed-center-column feed-main profile-main">
-        ${sharedFeedHeaderMarkup()}
+      <button class="app-topbar__menu-button profile-page__back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <main class="feed-center-column feed-main settings-page__main">
+        ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <div class="feed-main__container">${settingsPageMarkup()}</div>
       </main>
     </div>`;
+  app.querySelector('[data-header-back]')?.addEventListener('click', () => navigateToFeed(user));
   app.querySelector('[data-settings-back]')?.addEventListener('click', () => navigateToFeed(user));
+  applyTheme(getCurrentTheme());
   setupSharedSideMenu(user);
 }
 
