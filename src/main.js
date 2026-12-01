@@ -109,12 +109,6 @@ async function setupNotifications(user) {
   const list = root.querySelector('[data-notifications-list]');
   const badge = root.querySelector('[data-notification-count]');
 
-  toggleButton?.addEventListener('click', async (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    navigateToNotifications(user);
-  });
-
   if (notificationChannel) {
     await supabase.removeChannel(notificationChannel);
     notificationChannel = null;
@@ -343,7 +337,7 @@ function sharedSideMenuMarkup(user) {
         <span class="side-menu__notification-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="side-menu__notification-dot" data-side-notification-dot hidden></span></span>
         <span>Notificações</span>
       </button>
-      <button class="side-menu__item" type="button" data-side-settings><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.5-1.1-1.8-3.1-1.8.7a7.8 7.8 0 0 0-2.6-1.5L14.4 3h-4.8L9.3 5.5a7.8 7.8 0 0 0-2.6 1.5l-1.8-.7-1.8 3.1 1.5 1.1a7.7 7.7 0 0 0 0 3l-1.5 1.1 1.8 3.1 1.8-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2.5h4.8l.3-2.5a7.8 7.8 0 0 0 2.6-1.5l1.8.7 1.8-3.1Z"/></svg><span>Configurações</span></button>
+      <button class="side-menu__item" type="button" data-side-settings data-nav-route="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.5-1.1-1.8-3.1-1.8.7a7.8 7.8 0 0 0-2.6-1.5L14.4 3h-4.8L9.3 5.5a7.8 7.8 0 0 0-2.6 1.5l-1.8-.7-1.8 3.1 1.5 1.1a7.7 7.7 0 0 0 0 3l-1.5 1.1 1.8 3.1 1.8-.7a7.8 7.8 0 0 0 2.6 1.5l.3 2.5h4.8l.3-2.5a7.8 7.8 0 0 0 2.6-1.5l1.8.7 1.8-3.1Z"/></svg><span>Configurações</span></button>
       <button class="side-menu__item" type="button" data-feed-mode="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg><span>Listas salvas</span></button>
       <button class="side-menu__item" type="button" data-side-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Avaliar</span></button>
     </nav>
@@ -489,7 +483,7 @@ function setupMobileDrawer(user, profile = null) {
   drawer.querySelector('[data-drawer-saved]')?.addEventListener('click', () => { close(); navigateToFeed(user, 'saved'); });
   drawer.querySelector('[data-drawer-settings]')?.addEventListener('click', () => {
     close();
-    openSettingsPage(user);
+    navigateToSettings(user);
   });
   drawer.querySelector('[data-drawer-review]')?.addEventListener('click', () => {
     close();
@@ -1091,6 +1085,7 @@ function syncNavigationActiveState(root = app) {
     if (route === 'profile') return hash.startsWith('#/perfil/');
     if (route === 'search') return hash === '#/buscar';
     if (route === 'notifications') return hash === '#/notificacoes';
+    if (route === 'settings') return hash === '#/configuracoes';
     return false;
   };
 
@@ -1103,29 +1098,73 @@ function syncNavigationActiveState(root = app) {
   });
 }
 
+const ownProfileCache = new Map();
+
+function getOwnProfile(user) {
+  if (!user?.id) return Promise.resolve(null);
+  if (!ownProfileCache.has(user.id)) {
+    const request = supabase.from('profiles')
+      .select('username, display_name, avatar_url, banner_url, bio')
+      .eq('id', user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        return data || null;
+      })
+      .catch((error) => {
+        console.error('[Ludus] Falha ao carregar perfil próprio:', error);
+        ownProfileCache.delete(user.id);
+        return null;
+      });
+    ownProfileCache.set(user.id, request);
+  }
+  return ownProfileCache.get(user.id);
+}
+
+function getOwnProfileUsername(user) {
+  return getOwnProfile(user).then((profile) => profile?.username || null);
+}
+
 async function setupSharedSideMenu(user, profile = null) {
   setupBottomNavAutoHide();
   syncNavigationActiveState();
   const root = app.querySelector('.side-menu--left');
   if (!root) return;
-  // A navegação não deve depender da resposta da consulta de perfil.
+
+  const openOwnProfile = async () => {
+    const username = await getOwnProfileUsername(user);
+    if (username) navigateToProfile(user, username);
+  };
+
+  root.querySelectorAll('[data-feed-mode]').forEach((button) => {
+    button.addEventListener('click', () => navigateToFeed(user, button.dataset.feedMode || 'home'));
+  });
   root.querySelector('[data-open-search]')?.addEventListener('click', () => navigateToSearch(user));
+  root.querySelector('[data-side-profile]')?.addEventListener('click', openOwnProfile);
+  root.querySelector('[data-side-notifications]')?.addEventListener('click', () => navigateToNotifications(user));
+  root.querySelector('[data-side-settings]')?.addEventListener('click', () => navigateToSettings(user));
   root.querySelector('[data-side-review]')?.addEventListener('click', () => openReviewComposer(user));
+
   app.querySelector('[data-bottom-home]')?.addEventListener('click', () => navigateToFeed(user));
   app.querySelector('[data-bottom-search]')?.addEventListener('click', () => navigateToSearch(user));
   app.querySelector('[data-bottom-review]')?.addEventListener('click', () => openReviewComposer(user));
-  app.querySelector('[data-bottom-profile]')?.addEventListener('click', () => {
-    if (profile?.username) navigateToProfile(user, profile.username);
-    else supabase.from('profiles').select('username').eq('id', user.id).maybeSingle()
-      .then(({ data }) => { if (data?.username) navigateToProfile(user, data.username); });
+  app.querySelector('[data-bottom-profile]')?.addEventListener('click', openOwnProfile);
+  app.querySelector('[data-notifications-toggle]')?.addEventListener('click', () => navigateToNotifications(user));
+  app.querySelector('[data-account-settings]')?.addEventListener('click', () => {
+    const accountDetails = app.querySelector('[data-account-details]');
+    if (accountDetails) accountDetails.open = false;
+    navigateToSettings(user);
   });
-  if (!profile) {
-    const { data } = await supabase.from('profiles')
-      .select('username, display_name, avatar_url, bio')
-      .eq('id', user.id).maybeSingle();
-    profile = data;
+
+  if (!app.querySelector('[data-feed-list]')) {
+    app.querySelectorAll('.feed-center-column [data-feed-mode]').forEach((button) => {
+      button.addEventListener('click', () => navigateToFeed(user, button.dataset.feedMode || 'home'));
+    });
   }
+
+  setupNotifications(user);
+  if (!profile) profile = await getOwnProfile(user);
   if (!root.isConnected) return;
+
   const bottomProfileAvatar = app.querySelector('[data-bottom-profile-avatar]');
   if (bottomProfileAvatar) {
     bottomProfileAvatar.innerHTML = profile?.avatar_url
@@ -1137,22 +1176,6 @@ async function setupSharedSideMenu(user, profile = null) {
   const avatar = root.querySelector('[data-side-avatar]');
   if (username) username.textContent = profile?.username || user.email?.split('@')[0] || 'jogador';
   if (avatar && profile?.avatar_url) avatar.innerHTML = '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">';
-  root.querySelector('[data-side-profile]')?.addEventListener('click', () => {
-    if (profile?.username) navigateToProfile(user, profile.username);
-  });
-  root.querySelector('[data-side-settings]')?.addEventListener('click', () => {
-    openSettingsPage(user);
-  });
-  root.querySelectorAll('[data-feed-mode]').forEach((button) => {
-    button.addEventListener('click', () => navigateToFeed(user, button.dataset.feedMode || 'home'));
-  });
-  app.querySelectorAll('.feed-center-column [data-feed-mode]').forEach((button) => {
-    button.addEventListener('click', () => navigateToFeed(user));
-  });
-  root.querySelector('[data-side-notifications]')?.addEventListener('click', () => {
-    app.querySelector('[data-notifications-toggle]')?.click();
-  });
-  setupNotifications(user);
 }
 
 function isAdminRoute() {
@@ -1456,6 +1479,7 @@ function setupAdminUsersSection(adminUser) {
 }
 
 async function renderSignedIn(user, initialFeedMode = 'home') {
+  console.debug('[Ludus] renderSignedIn:', user?.id, window.location.hash);
   setupDeveloperInspector();
   // Evita reconstruir o feed quando o Supabase restaura/renova a sessão ao voltar à aba.
   // A tela já está montada e os dados permanecem visíveis, sem piscar para o estado de carregamento.
@@ -1463,6 +1487,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       !getProfileUsernameFromLocation() && !getGameIdFromLocation() && !getReviewIdFromLocation() && !getReviewReportIdFromLocation() && !isAdminRoute()) return;
   activeUser = user;
   if (isAdminRoute()) { await renderAdminPage(user); return; }
+  if (window.location.hash === '#/configuracoes') { renderSettingsPage(user); return; }
   const reportRouteId = getReviewReportIdFromLocation();
   if (reportRouteId) { renderReviewReportPage(user, reportRouteId); return; }
   const reviewRouteId = getReviewIdFromLocation();
@@ -1489,17 +1514,14 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       <footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"><aside class="feed-ad feed-ad--right" aria-label="Espaço reservado para publicidade"></aside></footer>
     </div>`;
 
-  setupNotifications(user);
-  setupBottomNavAutoHide();
+  setupSharedSideMenu(user);
 
   const username = app.querySelector('[data-username]');
   const avatar = app.querySelector('[data-avatar]');
   if (username) username.textContent = fallbackName;
   if (avatar) avatar.innerHTML = profilePlaceholderMarkup();
 
-  const profileResult = await supabase.from('profiles')
-    .select('username, display_name, avatar_url, banner_url, bio')
-    .eq('id', user.id).maybeSingle();
+  const profileResult = { data: await getOwnProfile(user) };
 
   const bottomProfileAvatar = app.querySelector('[data-bottom-profile-avatar]');
   if (bottomProfileAvatar) {
@@ -1507,11 +1529,6 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       ? '<img src="' + escapeHTML(profileResult.data.avatar_url) + '" alt="">'
       : profilePlaceholderMarkup();
   }
-
-  app.querySelector('[data-bottom-profile]')?.addEventListener('click', () => {
-    const username = profileResult.data?.username;
-    if (username) navigateToProfile(user, username);
-  });
 
   const drawerAvatar = app.querySelector('[data-drawer-avatar]');
   if (drawerAvatar && profileResult.data?.avatar_url) {
@@ -1541,16 +1558,6 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   });
   app.querySelector('[data-open-own-profile]')?.addEventListener('click', () => {
     closeAccountMenu();
-    if (profileResult.data?.username) navigateToProfile(user, profileResult.data.username);
-  });
-  app.querySelector('[data-account-settings]')?.addEventListener('click', () => {
-    closeAccountMenu();
-    openSettingsPage(user);
-  });
-  app.querySelector('[data-side-settings]')?.addEventListener('click', () => {
-    openSettingsPage(user);
-  });
-  app.querySelector('[data-side-profile]')?.addEventListener('click', () => {
     if (profileResult.data?.username) navigateToProfile(user, profileResult.data.username);
   });
   app.querySelector('[data-signout]')?.addEventListener('click', async () => {
@@ -1756,7 +1763,10 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       button.setAttribute('aria-selected', String(active));
     });
     app.querySelectorAll('.side-menu__item[data-feed-mode]').forEach((button) => {
-      button.classList.toggle('is-active', button.dataset.feedMode === mode);
+      const active = button.dataset.feedMode === mode;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
     });
 
     if (!visibleReviews.length) {
@@ -1833,7 +1843,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   };
 
   app.addEventListener('click', (event) => {
-    const button = event.target.closest('.side-menu__item[data-feed-mode], .feed-tabs [data-feed-mode]');
+    const button = event.target.closest('.feed-tabs [data-feed-mode]');
     if (button) renderFeed(button.dataset.feedMode);
   });
   renderFeed(initialFeedMode);
@@ -3293,10 +3303,8 @@ async function renderProfilePage(currentUser, username) {
   }
 
 }
-async function openSettingsPage(user) {
-  const existing = app.querySelector('.feed-main__container');
-  if (!existing) return;
-  existing.innerHTML = `
+function settingsPageMarkup() {
+  return `
     <section class="settings-page" aria-labelledby="settings-page-title">
       <p class="eyebrow">PREFERÊNCIAS DO LUDUS</p>
       <h2 id="settings-page-title">Configurações<span>.</span></h2>
@@ -3312,7 +3320,30 @@ async function openSettingsPage(user) {
         <button type="button" data-settings-back>Voltar</button>
       </div>
     </section>`;
-  existing.querySelector('[data-settings-back]')?.addEventListener('click', () => navigateToFeed(user));
+}
+
+function renderSettingsPage(user) {
+  app.innerHTML = `
+    <div class="feed-shell">
+      ${sharedSideMenuMarkup(user)}
+      <main class="feed-center-column feed-main profile-main">
+        ${sharedFeedHeaderMarkup()}
+        <div class="feed-main__container">${settingsPageMarkup()}</div>
+      </main>
+    </div>`;
+  app.querySelector('[data-settings-back]')?.addEventListener('click', () => navigateToFeed(user));
+  setupSharedSideMenu(user);
+}
+
+function navigateToSettings(user) {
+  const nextHash = '#/configuracoes';
+  if (window.location.hash !== nextHash) window.history.pushState({ page: 'settings' }, '', nextHash);
+  renderSettingsPage(user);
+  triggerPageTransition();
+}
+
+function openSettingsPage(user) {
+  navigateToSettings(user);
 }
 
 async function openProfileEditor(user, profile) {
@@ -3512,6 +3543,7 @@ async function openProfileEditor(user, profile) {
 
       const { error: updateError } = await supabase.from('profiles').update(updates).eq('id', user.id);
       if (updateError) throw updateError;
+      ownProfileCache.delete(user.id);
       window.history.replaceState({ page: 'profile' }, '', '#/perfil/' + encodeURIComponent(username));
       await renderProfilePage(user, username);
     } catch (error) {
@@ -3929,9 +3961,12 @@ if (!supabase) {
   let authReady = false;
   supabase.auth.onAuthStateChange((event, session) => {
     authReady = true;
-    if (event === 'SIGNED_IN' && session?.user) renderSignedIn(session.user);
+    console.debug('[Ludus] Evento de autenticação:', event, session?.user?.id || null);
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+      if (activeUser?.id === session.user.id) activeUser = session.user;
+      else renderSignedIn(session.user);
+    }
     if (event === 'SIGNED_OUT') { activeUser = null; renderAuth('welcome'); }
-    if (event === 'INITIAL_SESSION' && session?.user) renderSignedIn(session.user);
   });
 
   Promise.race([
@@ -3964,5 +3999,6 @@ window.addEventListener('hashchange', () => {
   else if (reviewId) renderReviewPage(activeUser, reviewId);
   else if (window.location.hash === '#/buscar') renderSearchPage(activeUser);
   else if (window.location.hash === '#/notificacoes') renderNotificationsPage(activeUser);
+  else if (window.location.hash === '#/configuracoes') renderSettingsPage(activeUser);
   else renderSignedIn(activeUser);
 });
