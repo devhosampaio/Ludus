@@ -6868,7 +6868,7 @@ buttonbutton.profile-page__favorite-slot {
   .settings-page__switch-thumb { transition: none; }
 }
 @media (max-width: 767px) {
-  .settings-page { padding: var(--space-lg) var(--space-md) var(--space-4xl); }
+  .settings-page { padding: var(--space-lg) 0 var(--space-4xl); }
   .settings-page__heading { margin-bottom: var(--space-xl); }
   .settings-page__row { gap: var(--space-md); min-height: 72px; }
 }
