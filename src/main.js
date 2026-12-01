@@ -118,6 +118,7 @@ async function setupNotifications(user) {
   const toggleButton = root.querySelector('[data-notifications-toggle]');
   const list = root.querySelector('[data-notifications-list]');
   const badge = root.querySelector('[data-notification-count]');
+  const pageReadAll = app.querySelector('.notifications-page__main [data-notifications-read-all]');
 
   if (notificationChannel) {
     await supabase.removeChannel(notificationChannel);
@@ -131,12 +132,13 @@ async function setupNotifications(user) {
 
     if (error) {
       console.error('[Ludus] Falha ao carregar notificações:', error);
-      list.innerHTML = '<p class="notifications__empty">Não foi possível carregar as notificações.</p>';
+      list.innerHTML = '<div class="notifications__state notifications__state--error"><p class="notifications__empty">Não foi possível carregar as notificações.</p><button type="button" class="notifications__retry" data-notifications-retry>Tentar de novo</button></div>';
       return;
     }
 
     const rows = data || [];
     const unreadCount = rows.filter((item) => !item.read_at).length;
+    if (pageReadAll) pageReadAll.disabled = unreadCount === 0;
     const sideNotificationDot = app.querySelector('[data-side-notification-dot]');
     if (sideNotificationDot) sideNotificationDot.hidden = unreadCount === 0;
     if (badge) {
@@ -145,7 +147,7 @@ async function setupNotifications(user) {
     }
 
     if (!rows.length) {
-      list.innerHTML = '<p class="notifications__empty">Tudo tranquilo por aqui. Suas novidades aparecerão aqui.</p>';
+      list.innerHTML = '<div class="notifications__empty"><strong>Tudo em dia</strong><span>Você não tem novas notificações.</span></div>';
       return;
     }
 
@@ -175,13 +177,18 @@ async function setupNotifications(user) {
       .eq('recipient_id', user.id).is('read_at', null);
     if (error) console.error('[Ludus] Falha ao marcar notificações como lidas:', error);
     await refresh();
-    button.disabled = false;
   };
 
-  const pageReadAll = app.querySelector('.notifications-page__main [data-notifications-read-all]');
   pageReadAll?.addEventListener('click', () => markAllAsRead(pageReadAll));
 
   root.addEventListener('click', async (event) => {
+    const retryButton = event.target.closest('[data-notifications-retry]');
+    if (retryButton) {
+      retryButton.disabled = true;
+      await refresh();
+      return;
+    }
+
     const deleteButton = event.target.closest('[data-delete-notification]');
     if (deleteButton) {
       deleteButton.disabled = true;
