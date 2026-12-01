@@ -6627,7 +6627,7 @@ buttonbutton.profile-page__favorite-slot {
   margin: var(--space-lg) 0 var(--space-xs);
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -6670,6 +6670,7 @@ buttonbutton.profile-page__favorite-slot {
   color: var(--color-text-muted);
 }
 .search-result__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.search-result__avatar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .search-result__info { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
 .search-result__info strong { color: var(--color-text); font-size: 15px; font-weight: var(--font-weight-bold); }
 .search-result__info small,
