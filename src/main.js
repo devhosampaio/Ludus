@@ -109,12 +109,6 @@ async function setupNotifications(user) {
   const list = root.querySelector('[data-notifications-list]');
   const badge = root.querySelector('[data-notification-count]');
 
-  toggleButton?.addEventListener('click', async (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    navigateToNotifications(user);
-  });
-
   if (notificationChannel) {
     await supabase.removeChannel(notificationChannel);
     notificationChannel = null;
@@ -1103,29 +1097,62 @@ function syncNavigationActiveState(root = app) {
   });
 }
 
+const ownProfileCache = new Map();
+
+function getOwnProfile(user) {
+  if (!user?.id) return Promise.resolve(null);
+  if (!ownProfileCache.has(user.id)) {
+    const request = supabase.from('profiles')
+      .select('username, display_name, avatar_url, banner_url, bio')
+      .eq('id', user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        return data || null;
+      })
+      .catch((error) => {
+        console.error('[Ludus] Falha ao carregar perfil próprio:', error);
+        ownProfileCache.delete(user.id);
+        return null;
+      });
+    ownProfileCache.set(user.id, request);
+  }
+  return ownProfileCache.get(user.id);
+}
+
+function getOwnProfileUsername(user) {
+  return getOwnProfile(user).then((profile) => profile?.username || null);
+}
+
 async function setupSharedSideMenu(user, profile = null) {
   setupBottomNavAutoHide();
   syncNavigationActiveState();
   const root = app.querySelector('.side-menu--left');
   if (!root) return;
-  // A navegação não deve depender da resposta da consulta de perfil.
+
+  const openOwnProfile = async () => {
+    const username = await getOwnProfileUsername(user);
+    if (username) navigateToProfile(user, username);
+  };
+
+  root.querySelectorAll('[data-feed-mode]').forEach((button) => {
+    button.addEventListener('click', () => navigateToFeed(user, button.dataset.feedMode || 'home'));
+  });
   root.querySelector('[data-open-search]')?.addEventListener('click', () => navigateToSearch(user));
+  root.querySelector('[data-side-profile]')?.addEventListener('click', openOwnProfile);
+  root.querySelector('[data-side-notifications]')?.addEventListener('click', () => navigateToNotifications(user));
+  root.querySelector('[data-side-settings]')?.addEventListener('click', () => navigateToSettings(user));
   root.querySelector('[data-side-review]')?.addEventListener('click', () => openReviewComposer(user));
+
   app.querySelector('[data-bottom-home]')?.addEventListener('click', () => navigateToFeed(user));
   app.querySelector('[data-bottom-search]')?.addEventListener('click', () => navigateToSearch(user));
   app.querySelector('[data-bottom-review]')?.addEventListener('click', () => openReviewComposer(user));
-  app.querySelector('[data-bottom-profile]')?.addEventListener('click', () => {
-    if (profile?.username) navigateToProfile(user, profile.username);
-    else supabase.from('profiles').select('username').eq('id', user.id).maybeSingle()
-      .then(({ data }) => { if (data?.username) navigateToProfile(user, data.username); });
-  });
-  if (!profile) {
-    const { data } = await supabase.from('profiles')
-      .select('username, display_name, avatar_url, bio')
-      .eq('id', user.id).maybeSingle();
-    profile = data;
-  }
+  app.querySelector('[data-bottom-profile]')?.addEventListener('click', openOwnProfile);
+  app.querySelector('[data-notifications-toggle]')?.addEventListener('click', () => navigateToNotifications(user));
+
+  setupNotifications(user);
+  if (!profile) profile = await getOwnProfile(user);
   if (!root.isConnected) return;
+
   const bottomProfileAvatar = app.querySelector('[data-bottom-profile-avatar]');
   if (bottomProfileAvatar) {
     bottomProfileAvatar.innerHTML = profile?.avatar_url
@@ -1137,22 +1164,6 @@ async function setupSharedSideMenu(user, profile = null) {
   const avatar = root.querySelector('[data-side-avatar]');
   if (username) username.textContent = profile?.username || user.email?.split('@')[0] || 'jogador';
   if (avatar && profile?.avatar_url) avatar.innerHTML = '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">';
-  root.querySelector('[data-side-profile]')?.addEventListener('click', () => {
-    if (profile?.username) navigateToProfile(user, profile.username);
-  });
-  root.querySelector('[data-side-settings]')?.addEventListener('click', () => {
-    openSettingsPage(user);
-  });
-  root.querySelectorAll('[data-feed-mode]').forEach((button) => {
-    button.addEventListener('click', () => navigateToFeed(user, button.dataset.feedMode || 'home'));
-  });
-  app.querySelectorAll('.feed-center-column [data-feed-mode]').forEach((button) => {
-    button.addEventListener('click', () => navigateToFeed(user));
-  });
-  root.querySelector('[data-side-notifications]')?.addEventListener('click', () => {
-    app.querySelector('[data-notifications-toggle]')?.click();
-  });
-  setupNotifications(user);
 }
 
 function isAdminRoute() {
@@ -1490,17 +1501,14 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       <footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"><aside class="feed-ad feed-ad--right" aria-label="Espaço reservado para publicidade"></aside></footer>
     </div>`;
 
-  setupNotifications(user);
-  setupBottomNavAutoHide();
+  setupSharedSideMenu(user);
 
   const username = app.querySelector('[data-username]');
   const avatar = app.querySelector('[data-avatar]');
   if (username) username.textContent = fallbackName;
   if (avatar) avatar.innerHTML = profilePlaceholderMarkup();
 
-  const profileResult = await supabase.from('profiles')
-    .select('username, display_name, avatar_url, banner_url, bio')
-    .eq('id', user.id).maybeSingle();
+  const profileResult = { data: await getOwnProfile(user) };
 
   const bottomProfileAvatar = app.querySelector('[data-bottom-profile-avatar]');
   if (bottomProfileAvatar) {
@@ -1508,11 +1516,6 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       ? '<img src="' + escapeHTML(profileResult.data.avatar_url) + '" alt="">'
       : profilePlaceholderMarkup();
   }
-
-  app.querySelector('[data-bottom-profile]')?.addEventListener('click', () => {
-    const username = profileResult.data?.username;
-    if (username) navigateToProfile(user, username);
-  });
 
   const drawerAvatar = app.querySelector('[data-drawer-avatar]');
   if (drawerAvatar && profileResult.data?.avatar_url) {
@@ -1547,12 +1550,6 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   app.querySelector('[data-account-settings]')?.addEventListener('click', () => {
     closeAccountMenu();
     openSettingsPage(user);
-  });
-  app.querySelector('[data-side-settings]')?.addEventListener('click', () => {
-    openSettingsPage(user);
-  });
-  app.querySelector('[data-side-profile]')?.addEventListener('click', () => {
-    if (profileResult.data?.username) navigateToProfile(user, profileResult.data.username);
   });
   app.querySelector('[data-signout]')?.addEventListener('click', async () => {
     try { await signOut(); renderAuth('welcome'); }
@@ -1834,7 +1831,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   };
 
   app.addEventListener('click', (event) => {
-    const button = event.target.closest('.side-menu__item[data-feed-mode], .feed-tabs [data-feed-mode]');
+    const button = event.target.closest('.feed-tabs [data-feed-mode]');
     if (button) renderFeed(button.dataset.feedMode);
   });
   renderFeed(initialFeedMode);
