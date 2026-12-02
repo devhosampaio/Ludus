@@ -562,6 +562,11 @@ function setupMobileDrawer(user, profile = null) {
 }
 
 function setupDeveloperInspector() {
+  const developerQueryEnabled = new URLSearchParams(window.location.search).get('dev') === '1';
+  let developerStorageEnabled = false;
+  try { developerStorageEnabled = localStorage.getItem('ludus-dev') === '1'; } catch {}
+  if (!developerQueryEnabled && !developerStorageEnabled) return;
+
   // Remove qualquer botão legado com o rótulo textual, mantendo o botão flutuante da chave.
   const removeLegacyDeveloperButton = () => {
     document.querySelectorAll('button:not([data-dev-inspector-toggle])').forEach((candidate) => {
