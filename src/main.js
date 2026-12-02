@@ -172,7 +172,7 @@ async function setupNotifications(user) {
 
     if (error) {
       console.error('[Ludus] Falha ao carregar notificações:', error);
-      list.innerHTML = '<div class="notifications__state notifications__state--error"><p class="notifications__empty">Não foi possível carregar as notificações.</p><button type="button" class="notifications__retry" data-notifications-retry>Tentar de novo</button></div>';
+      list.innerHTML = '<div class="notifications__state notifications__state--error"><p class="empty-state notifications__empty">Não foi possível carregar as notificações.</p><button type="button" class="notifications__retry" data-notifications-retry>Tentar de novo</button></div>';
       return;
     }
 
@@ -187,7 +187,7 @@ async function setupNotifications(user) {
     }
 
     if (!rows.length) {
-      list.innerHTML = '<div class="notifications__empty"><strong>Tudo em dia</strong><span>Você não tem novas notificações.</span></div>';
+      list.innerHTML = '<div class="empty-state notifications__empty"><strong>Tudo em dia</strong><span>Você não tem novas notificações.</span></div>';
       return;
     }
 
@@ -2831,7 +2831,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     });
   };
   const renderInitial = () => {
-    results.innerHTML = '<div class="search-page__initial"><strong>Busque jogos e jogadores</strong><span>Digite pelo menos 2 letras.</span></div>';
+    results.innerHTML = '<div class="empty-state search-page__initial"><strong>Busque jogos e jogadores</strong><span>Digite pelo menos 2 letras.</span></div>';
   };
   const renderLoading = () => {
     results.innerHTML = '<div class="search-page__skeleton" aria-label="Carregando resultados">' +
@@ -2965,7 +2965,7 @@ function renderNotificationsPage(currentUser) {
             <button type="button" class="notifications-page__read-all" data-notifications-read-all>Marcar todas como lidas</button>
           </div>
           <div class="notifications notifications-page__list" data-notifications>
-            <div class="notifications__list" data-notifications-list><p class="notifications__empty">Carregando…</p></div>
+            <div class="notifications__list" data-notifications-list><p class="empty-state notifications__empty">Carregando…</p></div>
           </div>
         </section>
       </main>
@@ -3374,7 +3374,7 @@ async function renderProfilePage(currentUser, username) {
               body +
             '</span></a>';
         }).join('')
-        : '<p class="profile-page__reviews-empty">Este usuário ainda não publicou avaliações.</p>';
+        : '<p class="empty-state profile-page__reviews-empty">Este usuário ainda não publicou avaliações.</p>';
   }
 
   const createdListsContainer = app.querySelector('[data-profile-created-lists]');
