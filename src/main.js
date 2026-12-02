@@ -88,6 +88,21 @@ function statusLabel(status) {
   return status === 'completed' ? 'Zerado' : '';
 }
 
+function ratingStarsMarkup(value) {
+  const rating = Math.max(0, Math.min(5, Math.round((Number(value) || 0) * 2) / 2));
+  const fullStars = Math.floor(rating);
+  const halfStar = rating % 1 === 0.5;
+  return '<span class="review-card__rating-stars" role="img" aria-label="' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' de 5 estrelas">' +
+    '<i class="fa-solid fa-star"></i>'.repeat(fullStars) + (halfStar ? '<i class="fa-solid fa-star-half-stroke"></i>' : '') + '<i class="fa-regular fa-star"></i>'.repeat(5 - fullStars - (halfStar ? 1 : 0)) + '</span>' +
+    '<span class="review-card__rating-value">' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '</span>';
+}
+
+function reviewBadgesMarkup(review) {
+  const statusLabels = { completed: 'Zerado', playing: 'Jogando', abandoned: 'Abandonado' };
+  return (review.liked_game ? '<span class="review-card__badge review-card__badge--liked">Curtiu</span>' : '') +
+    (statusLabels[review.status] ? '<span class="review-card__badge review-card__badge--' + escapeHTML(review.status) + '">' + statusLabels[review.status] + '</span>' : '');
+}
+
 
 let notificationChannel = null;
 
@@ -1839,15 +1854,8 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       const isSaved = savedReviewIds.has(review.id);
       const body = review.body || '';
       const reviewText = body ? '<div class="review-card__text-wrap"><p class="review-card__text is-truncated" data-review-text>' + escapeHTML(body) + '</p><button type="button" class="review-card__read-more" data-read-more hidden>ver mais</button></div>' : '';
-      const rating = Math.max(0, Math.min(5, Math.round((Number(review.rating) || 0) * 2) / 2));
-      const fullStars = Math.floor(rating);
-      const halfStar = rating % 1 === 0.5;
-      const ratingStars = '<span class="review-card__rating-stars" role="img" aria-label="' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' de 5 estrelas">' +
-        '<i class="fa-solid fa-star"></i>'.repeat(fullStars) + (halfStar ? '<i class="fa-solid fa-star-half-stroke"></i>' : '') + '<i class="fa-regular fa-star"></i>'.repeat(5 - fullStars - (halfStar ? 1 : 0)) + '</span>' +
-        '<span class="review-card__rating-value">' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '</span>';
-      const statusLabels = { completed: 'Zerado', playing: 'Jogando', abandoned: 'Abandonado' };
-      const reviewBadges = (review.liked_game ? '<span class="review-card__badge review-card__badge--liked">Curtiu</span>' : '') +
-        (statusLabels[review.status] ? '<span class="review-card__badge review-card__badge--' + escapeHTML(review.status) + '">' + statusLabels[review.status] + '</span>' : '');
+      const ratingStars = ratingStarsMarkup(review.rating);
+      const reviewBadges = reviewBadgesMarkup(review);
       const reviewDetails = '<div class="review-card__details">' + ratingStars + reviewBadges + '</div>';
       const reviewAuthor = '<div class="review-card__header"><div class="review-card__identity"><a class="review-card__author" href="#/perfil/' + encodeURIComponent(username) + '" data-profile-username="' + escapeHTML(username) + '"><span class="review-card__author-avatar">' + avatarMarkup + '</span><span class="review-card__author-name">' + escapeHTML(author) + '</span></a><i class="fa-solid fa-circle review-card__timestamp-separator" aria-hidden="true"></i><time class="review-card__timestamp" datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(relativeTime(review.created_at)) + '</time></div>' + menuMarkup + '</div>';
       const shareMenuItem = '<button type="button" data-share-review aria-label="Compartilhar avaliação"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Compartilhar</span></button>';
@@ -3202,7 +3210,7 @@ async function renderProfilePage(currentUser, username) {
     : '<div class="profile-page__banner-empty"></div>';
 
   app.querySelector('.profile-page__content').innerHTML =
-    '<section class="profile-page__hero"><button class="app-topbar__menu-button profile-page__back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="profile-page__banner">' + banner + '</div>' +
+    '<section class="profile-page__hero"><button class="page-back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="profile-page__banner">' + banner + '</div>' +
     '<div class="profile-page__avatar">' + avatar + '</div>' +
     '<div class="profile-page__identity"><div class="profile-page__heading"><h1>' + escapeHTML(displayName) + '</h1></div>' +
     (profile.id === currentUser.id
@@ -3267,7 +3275,7 @@ async function renderProfilePage(currentUser, username) {
       : '<p class="profile-page__favorites-empty">Nenhum jogo favorito destacado.</p>';
     const actions = favoritesList.parentElement.querySelector('[data-favorites-actions]');
     if (actions) actions.innerHTML = isOwnProfile && favoriteGames.length
-      ? '<button class="profile-page__icon-action" type="button" data-favorites-edit aria-label="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '" title="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '"><i class="fa-solid ' + (editingFavoriteGames ? 'fa-check' : 'fa-pen-to-square') + '" aria-hidden="true"></i></button>'
+      ? '<button class="profile-page__icon-action" type="button" data-favorites-edit aria-label="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '" title="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '">Editar</button>'
       : '';
     actions?.querySelector('[data-favorites-edit]')?.addEventListener('click', () => {
       editingFavoriteGames = !editingFavoriteGames;
@@ -3326,22 +3334,19 @@ async function renderProfilePage(currentUser, username) {
           const game = review.games || {};
           const gameTitle = game.title || 'Jogo';
           const cover = game.cover_url
-            ? '<img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(gameTitle) + '" loading="lazy">'
-            : '<span class="profile-page__published-review-cover-empty">Sem capa</span>';
-          const rating = Number(review.rating || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            ? '<img class="review-card__cover" src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(gameTitle) + '" loading="lazy">'
+            : '<span class="review-card__cover review-card__cover--empty">Sem capa</span>';
           const date = review.created_at ? relativeTime(review.created_at) : '';
-          const year = game.release_year ? ' <span class="profile-page__published-review-year">(' + escapeHTML(game.release_year) + ')</span>' : '';
+          const year = game.release_year ? '<span class="review-card__game-year"> (' + escapeHTML(game.release_year) + ')</span>' : '';
           const body = review.body?.trim()
-            ? '<p class="profile-page__published-review-text">' + escapeHTML(review.body.trim()) + '</p>'
+            ? '<p class="review-card__text">' + escapeHTML(review.body.trim()) + '</p>'
             : '';
-          const markers = (review.liked_game ? '<i class="fa-solid fa-heart" aria-label="Curtiu o jogo" title="Curtiu o jogo"></i>' : '') +
-            (review.status === 'completed' ? '<i class="fa-solid fa-trophy" aria-label="Jogo zerado" title="Jogo zerado"></i>' : '');
           return '<a class="profile-page__published-review" href="#/review/' + encodeURIComponent(review.id) + '" aria-label="Abrir avaliação de ' + escapeHTML(gameTitle) + '">' +
             '<span class="profile-page__published-review-cover">' + cover + '</span>' +
             '<span class="profile-page__published-review-content">' +
-              '<span class="profile-page__published-review-title">' + escapeHTML(gameTitle) + year + '</span>' +
-              '<span class="profile-page__published-review-meta"><span class="profile-page__published-review-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ' + rating + '</span>' +
-              (date ? '<time datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(date) + '</time>' : '') + markers + '</span>' +
+              '<h3 class="review-card__game-heading">' + escapeHTML(gameTitle) + year + '</h3>' +
+              '<div class="review-card__details">' + ratingStarsMarkup(review.rating) + reviewBadgesMarkup(review) +
+                (date ? '<time class="review-card__timestamp" datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(date) + '</time>' : '') + '</div>' +
               body +
             '</span></a>';
         }).join('')
@@ -3376,7 +3381,7 @@ async function renderProfilePage(currentUser, username) {
       const headingActions = app.querySelector('[data-lists-heading-actions]');
       if (headingActions) {
         headingActions.innerHTML = isOwnProfile && publicLists.length < 5
-          ? '<button class="profile-page__icon-action" type="button" data-list-create aria-label="Criar lista" title="Criar lista"><i class="fa-solid fa-square-plus" aria-hidden="true"></i></button>'
+          ? '<button class="profile-page__icon-action" type="button" data-list-create aria-label="Criar lista" title="Criar lista">Nova lista</button>'
           : '';
         headingActions.querySelector('[data-list-create]')?.addEventListener('click', () => {
           openGameListCreator(currentUser, async (createdList) => {
