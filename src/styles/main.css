@@ -6859,3 +6859,46 @@ buttonbutton.profile-page__favorite-slot {
 @media (max-width: 767px) {
   .feed-shell .page-back-button { display: none; }
 }
+
+
+/* Padronização de páginas — eixo horizontal e linhas de lista. */
+.search-page__header {
+  width: 100%;
+  padding-inline: var(--page-gutter);
+}
+.search-page__container {
+  padding-inline: var(--page-gutter) !important;
+}
+.notifications-page__content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--page-gutter);
+}
+.notifications-page .notifications-page__list .notifications__item-row {
+  padding-inline: var(--page-gutter);
+}
+.notifications-page .notifications-page__list .notifications__item {
+  padding-inline: 0;
+}
+.notifications-page .notifications-page__list .notifications__delete {
+  margin-right: 0;
+}
+.search-results-group .search-result,
+.profile-page__published-review,
+.settings-page__row,
+.review-card {
+  padding-block: var(--space-md);
+  padding-inline: var(--page-gutter);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.search-results-group .search-result:hover,
+.profile-page__published-review:hover,
+.settings-page__row:hover,
+.review-card:hover {
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+}
+.search-results-group .search-result:last-child,
+.profile-page__published-review:last-child {
+  border-bottom: 0;
+}
