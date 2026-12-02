@@ -147,7 +147,7 @@ function notificationControlMarkup() {
     '<span class="notifications__count" data-notification-count hidden>0</span></button>' +
     '<section class="notifications__panel" data-notifications-panel hidden>' +
     '<header class="notifications__header"><strong>Notificações</strong><button type="button" data-notifications-read-all>Marcar todas como lidas</button></header>' +
-    '<div class="notifications__list" data-notifications-list><p class="notifications__empty">Carregando…</p></div></section></div>';
+    '<div class="notifications__list" data-notifications-list><p class="empty-state notifications__empty">Carregando…</p></div></section></div>';
 }
 
 async function setupNotifications(user) {
@@ -2799,7 +2799,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
             <button class="feed-tabs__button" type="button" role="tab" aria-selected="false" data-search-filter="users">Jogadores</button>
           </div>
           <section class="search-page__results" aria-live="polite">
-            <div class="search-page__initial">
+            <div class="empty-state search-page__initial">
               <strong>Busque jogos e jogadores</strong>
               <span>Digite pelo menos 2 letras.</span>
             </div>
@@ -2872,7 +2872,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     const visibleItems = (activeFilter === 'games' ? games.length : activeFilter === 'users' ? users.length : users.length + games.length);
     const visibleError = (activeFilter === 'games' ? gamesError : activeFilter === 'users' ? usersError : usersError || gamesError);
     if (!visibleItems && !visibleError) {
-      results.innerHTML = '<div class="search-page__empty"><strong>Nenhum resultado para "' + escapeHTML(query) + '"</strong><span>Confira a grafia ou tente outro nome.</span></div>';
+      results.innerHTML = '<div class="empty-state search-page__empty"><strong>Nenhum resultado para "' + escapeHTML(query) + '"</strong><span>Confira a grafia ou tente outro nome.</span></div>';
       return;
     }
     results.innerHTML = groups.join('');
@@ -2957,7 +2957,7 @@ function renderNotificationsPage(currentUser) {
       <main class="feed-center-column feed-main notifications-page__main">
         ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <section class="notifications-page__content">
-          <div class="notifications-page__heading">
+          <div class="page-header notifications-page__heading">
             <div class="notifications-page__title-group">
               <h1>Notificações</h1>
               <p>Acompanhe as novidades e interações da comunidade.</p>
@@ -3351,7 +3351,7 @@ async function renderProfilePage(currentUser, username) {
   if (profileReviewsContainer) {
     const reviews = profileReviews || [];
     profileReviewsContainer.innerHTML = profileReviewsError
-      ? '<p class="profile-page__reviews-empty">Não foi possível carregar as avaliações.</p>'
+      ? '<p class="empty-state profile-page__reviews-empty">Não foi possível carregar as avaliações.</p>'
       : reviews.length
         ? reviews.map((review) => {
           const game = review.games || {};
@@ -3452,7 +3452,7 @@ async function renderProfilePage(currentUser, username) {
 function settingsPageMarkup() {
   return `
     <section class="settings-page" aria-labelledby="settings-page-title">
-      <header class="settings-page__heading">
+      <header class="page-header settings-page__heading">
         <h1 id="settings-page-title">Configurações</h1>
         <p>Personalize o Ludus.</p>
       </header>
