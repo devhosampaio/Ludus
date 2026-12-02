@@ -56,6 +56,27 @@ function profilePlaceholderMarkup() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c.6-3.6 3.1-5.6 7-5.6s6.4 2 7 5.6"></path></svg>';
 }
 
+function formatGameYear(value) {
+  if (value === null || value === undefined || value === '') return '';
+  const numeric = Number(value);
+  let year;
+  if (Number.isFinite(numeric)) {
+    if (numeric > 10000) {
+      const timestamp = numeric > 1e12 ? numeric : numeric * 1000;
+      const date = new Date(timestamp);
+      if (!Number.isFinite(date.getTime())) return '';
+      year = date.getUTCFullYear();
+    } else {
+      year = Math.trunc(numeric);
+    }
+  } else {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '';
+    year = date.getUTCFullYear();
+  }
+  return year >= 1950 ? String(year) : '';
+}
+
 function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' })
     .format(new Date(value)).replace('.', '');
@@ -1832,7 +1853,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       const author = username;
       const gameData = review.games || {};
       const game = gameData.title || 'Jogo';
-      const gameYear = gameData.release_year ? String(gameData.release_year) : '';
+      const gameYear = formatGameYear(gameData.release_year);
       const gameTitleMarkup = '<a class="review-card__game-link" href="#/jogo/' + encodeURIComponent(review.game_id) + '" data-open-game="' + escapeHTML(review.game_id) + '"><span class="review-card__game-title">' + escapeHTML(game) + '</span>' +
         (gameYear ? '<span class="review-card__game-year">(' + escapeHTML(gameYear) + ')</span>' : '') + '</a>';
       const platformList = Array.isArray(gameData.platforms) ? gameData.platforms : [];
@@ -2469,7 +2490,7 @@ async function renderReviewReportPage(currentUser, reviewId) {
   content.innerHTML = '<section class="review-report-page" aria-labelledby="review-report-title">' +
     '<button type="button" class="review-report-page__back" data-report-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar à avaliação</span></button>' +
     '<header class="review-report-page__heading"><span class="review-report-page__eyebrow">SEGURANÇA DA COMUNIDADE</span><h1 id="review-report-title">Denunciar avaliação</h1><p>Conte o que há de errado com esta publicação. Sua denúncia será analisada pela equipe do Ludus.</p></header>' +
-    '<article class="review-report-page__context">' + cover + '<div class="review-report-page__context-copy"><strong>' + escapeHTML(game.title || 'Jogo') + (game.release_year ? ' (' + escapeHTML(game.release_year) + ')' : '') + '</strong><span>Avaliação de ' + escapeHTML(author) + '</span>' + (review.body ? '<p>' + escapeHTML(review.body.length > 180 ? review.body.slice(0, 180) + '…' : review.body) + '</p>' : '') + '</div></article>' +
+    '<article class="review-report-page__context">' + cover + '<div class="review-report-page__context-copy"><strong>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' (' + escapeHTML(formatGameYear(game.release_year)) + ')' : '') + '</strong><span>Avaliação de ' + escapeHTML(author) + '</span>' + (review.body ? '<p>' + escapeHTML(review.body.length > 180 ? review.body.slice(0, 180) + '…' : review.body) + '</p>' : '') + '</div></article>' +
     '<form id="review-report-form" class="review-report-page__form" data-review-report-form>' +
     '<fieldset><legend>Por que você está denunciando esta avaliação?</legend><p class="review-report-page__hint">Selecione o motivo que melhor descreve o problema.</p>' +
     '<label class="review-report-page__option"><input type="radio" name="report-reason" value="spam" required><span><strong>Spam</strong><small>Publicidade, conteúdo repetitivo ou enganoso.</small></span></label>' +
@@ -2554,7 +2575,7 @@ async function renderReviewPage(currentUser, reviewId) {
   content.innerHTML = '<article class="review-detail"><div class="review-detail__main">' +
     (game.cover_url ? '<button class="review-detail__cover" type="button" data-detail-game="' + escapeHTML(review.game_id) + '"><img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(game.title || 'jogo') + '"></button>' : '') +
     '<div class="review-detail__content"><div class="review-detail__author"><span class="review-detail__avatar">' + avatar + '</span><div><strong>' + escapeHTML(profile.username || 'jogador') + '</strong><small>' + escapeHTML(profile.username || '') + ' · ' + formatDate(review.created_at) + '</small></div></div>' +
-    '<h1>' + escapeHTML(game.title || 'Jogo') + (game.release_year ? ' <small>' + escapeHTML(game.release_year) + '</small>' : '') + '</h1><div class="review-detail__rating">' + '★'.repeat(review.rating) + '☆'.repeat(5-review.rating) + '</div><div class="review-detail__status">' + escapeHTML(statusLabel(review.status)) + (review.liked_game ? ' · Gostei deste jogo' : '') + '</div>' +
+    '<h1>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' <small>' + escapeHTML(formatGameYear(game.release_year)) + '</small>' : '') + '</h1><div class="review-detail__rating">' + '★'.repeat(review.rating) + '☆'.repeat(5-review.rating) + '</div><div class="review-detail__status">' + escapeHTML(statusLabel(review.status)) + (review.liked_game ? ' · Gostei deste jogo' : '') + '</div>' +
     (review.body ? '<p class="review-detail__body">' + escapeHTML(review.body) + '</p>' : '') + '</div></div><section class="review-detail__discussion"><header class="review-detail__discussion-header"><div><h2>Discussão</h2><p>Converse sobre esta avaliação</p></div><span class="review-detail__discussion-count">' + commentRows.length + (commentRows.length === 1 ? ' comentário' : ' comentários') + '</span></header><div class="review-detail__comments">' + commentsMarkup + '</div><form class="review-detail__form" data-detail-comment-form><span class="review-detail__composer-avatar">' + avatar + '</span><div class="review-detail__composer-content"><textarea rows="3" maxlength="1000" placeholder="Compartilhe sua opinião…" required></textarea><div class="review-detail__composer-footer"><span>Até 1.000 caracteres</span><button type="submit"><span>Comentar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div></form></section></article>';
   content.querySelector('[data-detail-game]')?.addEventListener('click', () => navigateToGame(currentUser, review.game_id));
   content.addEventListener('submit', async (event) => {
@@ -2720,7 +2741,7 @@ async function renderGamePage(currentUser, gameId) {
   content.innerHTML =
     '<section class="game-page__hero"><div class="game-page__backdrop" ' + bannerStyle + '></div><div class="game-page__identity">' + cover +
     '<div class="game-page__details"><p class="eyebrow">JOGO DO CATÁLOGO LUDUS</p><h1>' + escapeHTML(game.title) + '</h1>' +
-    '<p class="game-page__subline">' + [game.release_year, game.developer].filter(Boolean).map(escapeHTML).join(' · ') + '</p>' +
+    '<p class="game-page__subline">' + [formatGameYear(game.release_year), game.developer].filter(Boolean).map(escapeHTML).join(' · ') + '</p>' +
     (genres ? '<div class="game-page__tags">' + genres + '</div>' : '') +
     (platforms ? '<div class="game-page__platforms">' + platforms + '</div>' : '') +
     '<button class="game-page__rate" type="button" data-rate-game>' + (ownReviewResult.data ? 'Editar minha avaliação' : 'Avaliar este jogo') + ' ↗</button></div></div>' +
@@ -2823,8 +2844,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
         (profile.bio ? '<span class="search-result__bio">' + escapeHTML(profile.bio) + '</span>' : '') + '</span></button>';
     }).join('');
     const gameMarkup = games.slice(0, 12).map((game) => {
-      const date = Number(game.release_date);
-      const year = Number(game.release_year) || (Number.isFinite(date) && date > 0 ? new Date(date * 1000).getUTCFullYear() : null);
+      const year = formatGameYear(game.release_year || game.release_date);
       const cover = game.cover_url
         ? '<img src="' + escapeHTML(game.cover_url) + '" alt="" loading="lazy">'
         : '<span class="search-result__cover-empty" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>';
@@ -2990,8 +3010,7 @@ function openFavoriteGamePicker(onSelect, excludedGameIds = []) {
       if (error || data?.error) { results.innerHTML = '<p class="composer__hint">Não foi possível buscar jogos.</p>'; return; }
       const games = (data?.data || []).filter((game) => !excludedGameIds.includes(String(game.id)));
       results.innerHTML = games.length ? games.map((game) => {
-        const releaseDate = Number(game.release_date);
-        const releaseYear = Number.isFinite(releaseDate) && releaseDate > 0 ? new Date(releaseDate * 1000).getUTCFullYear() : null;
+        const releaseYear = formatGameYear(game.release_date);
         return '<button class="composer__result" type="button" data-game-id="' + Number(game.id) + '" data-game-name="' + escapeHTML(game.name) + '" data-game-year="' + (releaseYear || '') + '">' +
           '<span class="composer__result-info"><strong>' + escapeHTML(game.name) + '</strong><small>(' + (releaseYear || 'Ano não informado') + ')</small></span><span>Selecionar ↗</span></button>';
       }).join('') : '<p class="composer__hint">Nenhum jogo encontrado.</p>';
@@ -3055,8 +3074,7 @@ function openGameListCreator(user, onCreated) {
       if (error || data?.error) { results.innerHTML = '<p class="composer__hint">Não foi possível buscar jogos.</p>'; return; }
       const games = (data?.data || []).filter((game) => !selectedGames.some((selected) => String(selected.id) === String(game.id)));
       results.innerHTML = games.length ? games.map((game) => {
-        const timestamp = Number(game.release_date);
-        const year = Number.isFinite(timestamp) && timestamp > 0 ? new Date(timestamp * 1000).getUTCFullYear() : null;
+        const year = formatGameYear(game.release_date);
         return '<button class="composer__result" type="button" data-select-list-game="' + Number(game.id) + '" data-game-name="' + escapeHTML(game.name) + '" data-game-year="' + (year || '') + '">' +
           '<span class="composer__result-info"><strong>' + escapeHTML(game.name) + '</strong><small>(' + (year || 'Ano não informado') + ')</small></span><span>Adicionar +</span></button>';
       }).join('') : '<p class="composer__hint">Nenhum jogo encontrado.</p>';
@@ -3337,7 +3355,8 @@ async function renderProfilePage(currentUser, username) {
             ? '<img class="review-card__cover" src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(gameTitle) + '" loading="lazy">'
             : '<span class="review-card__cover review-card__cover--empty">Sem capa</span>';
           const date = review.created_at ? relativeTime(review.created_at) : '';
-          const year = game.release_year ? '<span class="review-card__game-year"> (' + escapeHTML(game.release_year) + ')</span>' : '';
+          const formattedYear = formatGameYear(game.release_year);
+          const year = formattedYear ? '<span class="review-card__game-year"> (' + escapeHTML(formattedYear) + ')</span>' : '';
           const body = review.body?.trim()
             ? '<p class="review-card__text">' + escapeHTML(review.body.trim()) + '</p>'
             : '';
@@ -3733,7 +3752,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
       ? '<img class="composer__game-cover" src="' + escapeHTML(game.cover_url) + '" alt="">'
       : '<span class="composer__cover-empty">Sem capa</span>') +
       '<span class="composer__game-info"><strong>' + escapeHTML(game.title || 'Jogo') + '</strong>' +
-      (game.release_year ? '<small class="composer__game-year">' + escapeHTML(game.release_year) + '</small>' : '') +
+      (formatGameYear(game.release_year) ? '<small class="composer__game-year">' + escapeHTML(formatGameYear(game.release_year)) + '</small>' : '') +
       '<span class="composer__average" data-game-average>Calculando média…</span><small class="composer__selected-caption">' + caption + '</small></span>' +
       (caption === 'Jogo selecionado' && !existingReview && !preselectedGame ? '<button type="button" data-change-game>Trocar</button>' : '');
     const averageNode = selected.querySelector('[data-game-average]');
@@ -3806,9 +3825,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
       }
       if (!data?.data?.length) { results.innerHTML = '<p class="composer__hint">Nenhum jogo encontrado. Tente outro nome.</p>'; return; }
       results.innerHTML = data.data.map((game) => {
-        const releaseDate = Number(game.release_date);
-        const releaseYear = Number.isFinite(releaseDate) && releaseDate > 0
-          ? new Date(releaseDate * 1000).getUTCFullYear() : null;
+        const releaseYear = formatGameYear(game.release_date);
         return '<button class="composer__result" type="button" data-game-id="' + Number(game.id) + '" data-game-name="' + escapeHTML(game.name) + '" data-game-year="' + (releaseYear || '') + '">' +
           '<span class="composer__result-info"><strong>' + escapeHTML(game.name) + '</strong><small>(' + (releaseYear || 'Ano não informado') + ')</small></span><span>Selecionar ↗</span></button>';
       }).join('');
