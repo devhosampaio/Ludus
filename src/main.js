@@ -2953,7 +2953,7 @@ function renderNotificationsPage(currentUser) {
   app.innerHTML = `
     <div class="feed-shell notifications-page">
       ${sharedSideMenuMarkup(currentUser)}
-      <button class="app-topbar__menu-button profile-page__back-button" type="button" data-notifications-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <button class="page-back-button" type="button" data-notifications-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main notifications-page__main">
         ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <section class="notifications-page__content">
@@ -3477,7 +3477,7 @@ function renderSettingsPage(user) {
   app.innerHTML = `
     <div class="feed-shell settings-page-shell">
       ${sharedSideMenuMarkup(user)}
-      <button class="app-topbar__menu-button profile-page__back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <button class="page-back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main settings-page__main">
         ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <div class="feed-main__container">${settingsPageMarkup()}</div>
