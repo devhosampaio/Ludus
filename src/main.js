@@ -56,6 +56,27 @@ function profilePlaceholderMarkup() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c.6-3.6 3.1-5.6 7-5.6s6.4 2 7 5.6"></path></svg>';
 }
 
+function formatGameYear(value) {
+  if (value === null || value === undefined || value === '') return '';
+  const numeric = Number(value);
+  let year;
+  if (Number.isFinite(numeric)) {
+    if (numeric > 10000) {
+      const timestamp = numeric > 1e12 ? numeric : numeric * 1000;
+      const date = new Date(timestamp);
+      if (!Number.isFinite(date.getTime())) return '';
+      year = date.getUTCFullYear();
+    } else {
+      year = Math.trunc(numeric);
+    }
+  } else {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '';
+    year = date.getUTCFullYear();
+  }
+  return year >= 1950 ? String(year) : '';
+}
+
 function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' })
     .format(new Date(value)).replace('.', '');
@@ -88,6 +109,21 @@ function statusLabel(status) {
   return status === 'completed' ? 'Zerado' : '';
 }
 
+function ratingStarsMarkup(value) {
+  const rating = Math.max(0, Math.min(5, Math.round((Number(value) || 0) * 2) / 2));
+  const fullStars = Math.floor(rating);
+  const halfStar = rating % 1 === 0.5;
+  return '<span class="review-card__rating-stars" role="img" aria-label="' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' de 5 estrelas">' +
+    '<i class="fa-solid fa-star"></i>'.repeat(fullStars) + (halfStar ? '<i class="fa-solid fa-star-half-stroke"></i>' : '') + '<i class="fa-regular fa-star"></i>'.repeat(5 - fullStars - (halfStar ? 1 : 0)) + '</span>' +
+    '<span class="review-card__rating-value">' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '</span>';
+}
+
+function reviewBadgesMarkup(review) {
+  const statusLabels = { completed: 'Zerado', playing: 'Jogando', abandoned: 'Abandonado' };
+  return (review.liked_game ? '<span class="review-card__badge review-card__badge--liked">Curtiu</span>' : '') +
+    (statusLabels[review.status] ? '<span class="review-card__badge review-card__badge--' + escapeHTML(review.status) + '">' + statusLabels[review.status] + '</span>' : '');
+}
+
 
 let notificationChannel = null;
 
@@ -111,7 +147,7 @@ function notificationControlMarkup() {
     '<span class="notifications__count" data-notification-count hidden>0</span></button>' +
     '<section class="notifications__panel" data-notifications-panel hidden>' +
     '<header class="notifications__header"><strong>Notificações</strong><button type="button" data-notifications-read-all>Marcar todas como lidas</button></header>' +
-    '<div class="notifications__list" data-notifications-list><p class="notifications__empty">Carregando…</p></div></section></div>';
+    '<div class="notifications__list" data-notifications-list><p class="empty-state notifications__empty">Carregando…</p></div></section></div>';
 }
 
 async function setupNotifications(user) {
@@ -136,7 +172,7 @@ async function setupNotifications(user) {
 
     if (error) {
       console.error('[Ludus] Falha ao carregar notificações:', error);
-      list.innerHTML = '<div class="notifications__state notifications__state--error"><p class="notifications__empty">Não foi possível carregar as notificações.</p><button type="button" class="notifications__retry" data-notifications-retry>Tentar de novo</button></div>';
+      list.innerHTML = '<div class="notifications__state notifications__state--error"><p class="empty-state notifications__empty">Não foi possível carregar as notificações.</p><button type="button" class="notifications__retry" data-notifications-retry>Tentar de novo</button></div>';
       return;
     }
 
@@ -151,7 +187,7 @@ async function setupNotifications(user) {
     }
 
     if (!rows.length) {
-      list.innerHTML = '<div class="notifications__empty"><strong>Tudo em dia</strong><span>Você não tem novas notificações.</span></div>';
+      list.innerHTML = '<div class="empty-state notifications__empty"><strong>Tudo em dia</strong><span>Você não tem novas notificações.</span></div>';
       return;
     }
 
@@ -355,7 +391,7 @@ function sharedSideMenuMarkup(user) {
     <a class="topbar-brand side-menu__brand" href="#inicio" aria-label="Ludus — início">Ludus</a>
     <nav class="side-menu__navigation" aria-label="Navegação principal">
       <button class="side-menu__item" type="button" data-feed-mode="home" data-nav-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Página inicial</span></button>
-      <button class="side-menu__item" type="button" data-open-search data-nav-route="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg><span>Buscar</span></button>
+      <button class="side-menu__item" type="button" data-open-search data-nav-route="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg><span>Buscar</span></button>
       <button class="side-menu__item" type="button" data-side-profile data-nav-route="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.6 3.1-5.5 7-5.5s6.3 1.9 7 5.5"/></svg><span>Perfil</span></button>
       <button class="side-menu__item side-menu__notifications" type="button" data-side-notifications data-nav-route="notifications" aria-label="Notificações">
         <span class="side-menu__notification-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="side-menu__notification-dot" data-side-notification-dot hidden></span></span>
@@ -526,6 +562,11 @@ function setupMobileDrawer(user, profile = null) {
 }
 
 function setupDeveloperInspector() {
+  const developerQueryEnabled = new URLSearchParams(window.location.search).get('dev') === '1';
+  let developerStorageEnabled = false;
+  try { developerStorageEnabled = localStorage.getItem('ludus-dev') === '1'; } catch {}
+  if (!developerQueryEnabled && !developerStorageEnabled) return;
+
   // Remove qualquer botão legado com o rótulo textual, mantendo o botão flutuante da chave.
   const removeLegacyDeveloperButton = () => {
     document.querySelectorAll('button:not([data-dev-inspector-toggle])').forEach((candidate) => {
@@ -1530,6 +1571,9 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
           <div class="newcomers-section__heading"><button type="button" data-newcomers-more hidden></button></div>
           <div class="newcomers-list" data-newcomers-list></div>
         </section>
+        <header class="page-header feed-page-header" data-saved-page-header hidden>
+          <div><h1>Listas salvas</h1><p>Avaliações que você guardou.</p></div>
+        </header>
         <section class="feed-content" aria-label="Atividade da comunidade">
           <div class="feed-list feed-list--loading" data-feed-list aria-busy="true" aria-label="Carregando avaliações"><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article></div>
         </section>
@@ -1750,6 +1794,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   });
 
   const feedContent = app.querySelector('.feed-content');
+  const savedPageHeader = app.querySelector('[data-saved-page-header]');
   let activeFeedMode = 'home';
   const renderFeed = (mode = 'home') => {
     try {
@@ -1759,6 +1804,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     const isHome = mode === 'home';
     newcomersSection.hidden = true;
     feedContent.hidden = false;
+    if (savedPageHeader) savedPageHeader.hidden = mode !== 'saved';
     feedList.classList.toggle('is-popular-feed', mode === 'popular');
 
     let visibleReviews = [...(reviews || [])];
@@ -1794,12 +1840,16 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     });
 
     if (!visibleReviews.length) {
-      const message = mode === 'following'
-        ? 'As avaliações de quem você segue aparecerão aqui.'
-        : mode === 'saved'
-          ? 'As avaliações que você adicionar à lista aparecerão aqui.'
+      if (mode === 'saved') {
+        feedList.innerHTML = '<div class="empty-state"><h2>Nada salvo ainda.</h2><p>Salve avaliações para encontrá-las aqui depois.</p></div>';
+      } else if (mode === 'home') {
+        feedList.innerHTML = '<div class="empty-state"><h2>O feed ainda está em silêncio.</h2><p>Siga jogadores ou publique uma avaliação para começar.</p></div>';
+      } else {
+        const message = mode === 'following'
+          ? 'As avaliações de quem você segue aparecerão aqui.'
           : 'Ainda não há avaliações publicadas pela comunidade.';
-      feedList.innerHTML = '<div class="feed-empty"><span class="feed-empty__number">01</span><h3>O feed ainda está em silêncio.</h3><p>' + message + '</p><span class="feed-empty__note">CADA JOGO TEM UMA HISTÓRIA.</span></div>';
+        feedList.innerHTML = '<div class="empty-state"><h2>Nenhuma avaliação encontrada.</h2><p>' + message + '</p></div>';
+      }
       return;
     }
 
@@ -1808,7 +1858,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       const author = username;
       const gameData = review.games || {};
       const game = gameData.title || 'Jogo';
-      const gameYear = gameData.release_year ? String(gameData.release_year) : '';
+      const gameYear = formatGameYear(gameData.release_year);
       const gameTitleMarkup = '<a class="review-card__game-link" href="#/jogo/' + encodeURIComponent(review.game_id) + '" data-open-game="' + escapeHTML(review.game_id) + '"><span class="review-card__game-title">' + escapeHTML(game) + '</span>' +
         (gameYear ? '<span class="review-card__game-year">(' + escapeHTML(gameYear) + ')</span>' : '') + '</a>';
       const platformList = Array.isArray(gameData.platforms) ? gameData.platforms : [];
@@ -1830,15 +1880,8 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       const isSaved = savedReviewIds.has(review.id);
       const body = review.body || '';
       const reviewText = body ? '<div class="review-card__text-wrap"><p class="review-card__text is-truncated" data-review-text>' + escapeHTML(body) + '</p><button type="button" class="review-card__read-more" data-read-more hidden>ver mais</button></div>' : '';
-      const rating = Math.max(0, Math.min(5, Math.round((Number(review.rating) || 0) * 2) / 2));
-      const fullStars = Math.floor(rating);
-      const halfStar = rating % 1 === 0.5;
-      const ratingStars = '<span class="review-card__rating-stars" role="img" aria-label="' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' de 5 estrelas">' +
-        '<i class="fa-solid fa-star"></i>'.repeat(fullStars) + (halfStar ? '<i class="fa-solid fa-star-half-stroke"></i>' : '') + '<i class="fa-regular fa-star"></i>'.repeat(5 - fullStars - (halfStar ? 1 : 0)) + '</span>' +
-        '<span class="review-card__rating-value">' + rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '</span>';
-      const statusLabels = { completed: 'Zerado', playing: 'Jogando', abandoned: 'Abandonado' };
-      const reviewBadges = (review.liked_game ? '<span class="review-card__badge review-card__badge--liked">Curtiu</span>' : '') +
-        (statusLabels[review.status] ? '<span class="review-card__badge review-card__badge--' + escapeHTML(review.status) + '">' + statusLabels[review.status] + '</span>' : '');
+      const ratingStars = ratingStarsMarkup(review.rating);
+      const reviewBadges = reviewBadgesMarkup(review);
       const reviewDetails = '<div class="review-card__details">' + ratingStars + reviewBadges + '</div>';
       const reviewAuthor = '<div class="review-card__header"><div class="review-card__identity"><a class="review-card__author" href="#/perfil/' + encodeURIComponent(username) + '" data-profile-username="' + escapeHTML(username) + '"><span class="review-card__author-avatar">' + avatarMarkup + '</span><span class="review-card__author-name">' + escapeHTML(author) + '</span></a><i class="fa-solid fa-circle review-card__timestamp-separator" aria-hidden="true"></i><time class="review-card__timestamp" datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(relativeTime(review.created_at)) + '</time></div>' + menuMarkup + '</div>';
       const shareMenuItem = '<button type="button" data-share-review aria-label="Compartilhar avaliação"><i class="fa-solid fa-share" aria-hidden="true"></i><span>Compartilhar</span></button>';
@@ -2452,7 +2495,7 @@ async function renderReviewReportPage(currentUser, reviewId) {
   content.innerHTML = '<section class="review-report-page" aria-labelledby="review-report-title">' +
     '<button type="button" class="review-report-page__back" data-report-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar à avaliação</span></button>' +
     '<header class="review-report-page__heading"><span class="review-report-page__eyebrow">SEGURANÇA DA COMUNIDADE</span><h1 id="review-report-title">Denunciar avaliação</h1><p>Conte o que há de errado com esta publicação. Sua denúncia será analisada pela equipe do Ludus.</p></header>' +
-    '<article class="review-report-page__context">' + cover + '<div class="review-report-page__context-copy"><strong>' + escapeHTML(game.title || 'Jogo') + (game.release_year ? ' (' + escapeHTML(game.release_year) + ')' : '') + '</strong><span>Avaliação de ' + escapeHTML(author) + '</span>' + (review.body ? '<p>' + escapeHTML(review.body.length > 180 ? review.body.slice(0, 180) + '…' : review.body) + '</p>' : '') + '</div></article>' +
+    '<article class="review-report-page__context">' + cover + '<div class="review-report-page__context-copy"><strong>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' (' + escapeHTML(formatGameYear(game.release_year)) + ')' : '') + '</strong><span>Avaliação de ' + escapeHTML(author) + '</span>' + (review.body ? '<p>' + escapeHTML(review.body.length > 180 ? review.body.slice(0, 180) + '…' : review.body) + '</p>' : '') + '</div></article>' +
     '<form id="review-report-form" class="review-report-page__form" data-review-report-form>' +
     '<fieldset><legend>Por que você está denunciando esta avaliação?</legend><p class="review-report-page__hint">Selecione o motivo que melhor descreve o problema.</p>' +
     '<label class="review-report-page__option"><input type="radio" name="report-reason" value="spam" required><span><strong>Spam</strong><small>Publicidade, conteúdo repetitivo ou enganoso.</small></span></label>' +
@@ -2537,7 +2580,7 @@ async function renderReviewPage(currentUser, reviewId) {
   content.innerHTML = '<article class="review-detail"><div class="review-detail__main">' +
     (game.cover_url ? '<button class="review-detail__cover" type="button" data-detail-game="' + escapeHTML(review.game_id) + '"><img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(game.title || 'jogo') + '"></button>' : '') +
     '<div class="review-detail__content"><div class="review-detail__author"><span class="review-detail__avatar">' + avatar + '</span><div><strong>' + escapeHTML(profile.username || 'jogador') + '</strong><small>' + escapeHTML(profile.username || '') + ' · ' + formatDate(review.created_at) + '</small></div></div>' +
-    '<h1>' + escapeHTML(game.title || 'Jogo') + (game.release_year ? ' <small>' + escapeHTML(game.release_year) + '</small>' : '') + '</h1><div class="review-detail__rating">' + '★'.repeat(review.rating) + '☆'.repeat(5-review.rating) + '</div><div class="review-detail__status">' + escapeHTML(statusLabel(review.status)) + (review.liked_game ? ' · Gostei deste jogo' : '') + '</div>' +
+    '<h1>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' <small>' + escapeHTML(formatGameYear(game.release_year)) + '</small>' : '') + '</h1><div class="review-detail__rating">' + '★'.repeat(review.rating) + '☆'.repeat(5-review.rating) + '</div><div class="review-detail__status">' + escapeHTML(statusLabel(review.status)) + (review.liked_game ? ' · Gostei deste jogo' : '') + '</div>' +
     (review.body ? '<p class="review-detail__body">' + escapeHTML(review.body) + '</p>' : '') + '</div></div><section class="review-detail__discussion"><header class="review-detail__discussion-header"><div><h2>Discussão</h2><p>Converse sobre esta avaliação</p></div><span class="review-detail__discussion-count">' + commentRows.length + (commentRows.length === 1 ? ' comentário' : ' comentários') + '</span></header><div class="review-detail__comments">' + commentsMarkup + '</div><form class="review-detail__form" data-detail-comment-form><span class="review-detail__composer-avatar">' + avatar + '</span><div class="review-detail__composer-content"><textarea rows="3" maxlength="1000" placeholder="Compartilhe sua opinião…" required></textarea><div class="review-detail__composer-footer"><span>Até 1.000 caracteres</span><button type="submit"><span>Comentar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div></form></section></article>';
   content.querySelector('[data-detail-game]')?.addEventListener('click', () => navigateToGame(currentUser, review.game_id));
   content.addEventListener('submit', async (event) => {
@@ -2703,7 +2746,7 @@ async function renderGamePage(currentUser, gameId) {
   content.innerHTML =
     '<section class="game-page__hero"><div class="game-page__backdrop" ' + bannerStyle + '></div><div class="game-page__identity">' + cover +
     '<div class="game-page__details"><p class="eyebrow">JOGO DO CATÁLOGO LUDUS</p><h1>' + escapeHTML(game.title) + '</h1>' +
-    '<p class="game-page__subline">' + [game.release_year, game.developer].filter(Boolean).map(escapeHTML).join(' · ') + '</p>' +
+    '<p class="game-page__subline">' + [formatGameYear(game.release_year), game.developer].filter(Boolean).map(escapeHTML).join(' · ') + '</p>' +
     (genres ? '<div class="game-page__tags">' + genres + '</div>' : '') +
     (platforms ? '<div class="game-page__platforms">' + platforms + '</div>' : '') +
     '<button class="game-page__rate" type="button" data-rate-game>' + (ownReviewResult.data ? 'Editar minha avaliação' : 'Avaliar este jogo') + ' ↗</button></div></div>' +
@@ -2740,6 +2783,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
   app.innerHTML = `
     <div class="feed-shell">
       ${sharedSideMenuMarkup(currentUser)}
+      <button class="page-back-button" type="button" data-search-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main profile-main">
         <header class="search-page__header">
           <form class="search-page__form" role="search">
@@ -2755,7 +2799,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
             <button class="feed-tabs__button" type="button" role="tab" aria-selected="false" data-search-filter="users">Jogadores</button>
           </div>
           <section class="search-page__results" aria-live="polite">
-            <div class="search-page__initial">
+            <div class="empty-state search-page__initial">
               <strong>Busque jogos e jogadores</strong>
               <span>Digite pelo menos 2 letras.</span>
             </div>
@@ -2765,6 +2809,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
       <footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer>
     </div>`;
   setupSharedSideMenu(currentUser);
+  app.querySelector('[data-search-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
   const form = app.querySelector('.search-page__form');
   const input = form?.querySelector('.search-page__input');
   const clearButton = form?.querySelector('.search-page__clear');
@@ -2786,7 +2831,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     });
   };
   const renderInitial = () => {
-    results.innerHTML = '<div class="search-page__initial"><strong>Busque jogos e jogadores</strong><span>Digite pelo menos 2 letras.</span></div>';
+    results.innerHTML = '<div class="empty-state search-page__initial"><strong>Busque jogos e jogadores</strong><span>Digite pelo menos 2 letras.</span></div>';
   };
   const renderLoading = () => {
     results.innerHTML = '<div class="search-page__skeleton" aria-label="Carregando resultados">' +
@@ -2804,8 +2849,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
         (profile.bio ? '<span class="search-result__bio">' + escapeHTML(profile.bio) + '</span>' : '') + '</span></button>';
     }).join('');
     const gameMarkup = games.slice(0, 12).map((game) => {
-      const date = Number(game.release_date);
-      const year = Number(game.release_year) || (Number.isFinite(date) && date > 0 ? new Date(date * 1000).getUTCFullYear() : null);
+      const year = formatGameYear(game.release_year || game.release_date);
       const cover = game.cover_url
         ? '<img src="' + escapeHTML(game.cover_url) + '" alt="" loading="lazy">'
         : '<span class="search-result__cover-empty" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>';
@@ -2828,7 +2872,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     const visibleItems = (activeFilter === 'games' ? games.length : activeFilter === 'users' ? users.length : users.length + games.length);
     const visibleError = (activeFilter === 'games' ? gamesError : activeFilter === 'users' ? usersError : usersError || gamesError);
     if (!visibleItems && !visibleError) {
-      results.innerHTML = '<div class="search-page__empty"><strong>Nenhum resultado para "' + escapeHTML(query) + '"</strong><span>Confira a grafia ou tente outro nome.</span></div>';
+      results.innerHTML = '<div class="empty-state search-page__empty"><strong>Nenhum resultado para "' + escapeHTML(query) + '"</strong><span>Confira a grafia ou tente outro nome.</span></div>';
       return;
     }
     results.innerHTML = groups.join('');
@@ -2909,11 +2953,11 @@ function renderNotificationsPage(currentUser) {
   app.innerHTML = `
     <div class="feed-shell notifications-page">
       ${sharedSideMenuMarkup(currentUser)}
-      <button class="app-topbar__menu-button profile-page__back-button" type="button" data-notifications-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <button class="page-back-button" type="button" data-notifications-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main notifications-page__main">
         ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <section class="notifications-page__content">
-          <div class="notifications-page__heading">
+          <div class="page-header notifications-page__heading">
             <div class="notifications-page__title-group">
               <h1>Notificações</h1>
               <p>Acompanhe as novidades e interações da comunidade.</p>
@@ -2921,7 +2965,7 @@ function renderNotificationsPage(currentUser) {
             <button type="button" class="notifications-page__read-all" data-notifications-read-all>Marcar todas como lidas</button>
           </div>
           <div class="notifications notifications-page__list" data-notifications>
-            <div class="notifications__list" data-notifications-list><p class="notifications__empty">Carregando…</p></div>
+            <div class="notifications__list" data-notifications-list><p class="empty-state notifications__empty">Carregando…</p></div>
           </div>
         </section>
       </main>
@@ -2971,8 +3015,7 @@ function openFavoriteGamePicker(onSelect, excludedGameIds = []) {
       if (error || data?.error) { results.innerHTML = '<p class="composer__hint">Não foi possível buscar jogos.</p>'; return; }
       const games = (data?.data || []).filter((game) => !excludedGameIds.includes(String(game.id)));
       results.innerHTML = games.length ? games.map((game) => {
-        const releaseDate = Number(game.release_date);
-        const releaseYear = Number.isFinite(releaseDate) && releaseDate > 0 ? new Date(releaseDate * 1000).getUTCFullYear() : null;
+        const releaseYear = formatGameYear(game.release_date);
         return '<button class="composer__result" type="button" data-game-id="' + Number(game.id) + '" data-game-name="' + escapeHTML(game.name) + '" data-game-year="' + (releaseYear || '') + '">' +
           '<span class="composer__result-info"><strong>' + escapeHTML(game.name) + '</strong><small>(' + (releaseYear || 'Ano não informado') + ')</small></span><span>Selecionar ↗</span></button>';
       }).join('') : '<p class="composer__hint">Nenhum jogo encontrado.</p>';
@@ -3036,8 +3079,7 @@ function openGameListCreator(user, onCreated) {
       if (error || data?.error) { results.innerHTML = '<p class="composer__hint">Não foi possível buscar jogos.</p>'; return; }
       const games = (data?.data || []).filter((game) => !selectedGames.some((selected) => String(selected.id) === String(game.id)));
       results.innerHTML = games.length ? games.map((game) => {
-        const timestamp = Number(game.release_date);
-        const year = Number.isFinite(timestamp) && timestamp > 0 ? new Date(timestamp * 1000).getUTCFullYear() : null;
+        const year = formatGameYear(game.release_date);
         return '<button class="composer__result" type="button" data-select-list-game="' + Number(game.id) + '" data-game-name="' + escapeHTML(game.name) + '" data-game-year="' + (year || '') + '">' +
           '<span class="composer__result-info"><strong>' + escapeHTML(game.name) + '</strong><small>(' + (year || 'Ano não informado') + ')</small></span><span>Adicionar +</span></button>';
       }).join('') : '<p class="composer__hint">Nenhum jogo encontrado.</p>';
@@ -3191,7 +3233,7 @@ async function renderProfilePage(currentUser, username) {
     : '<div class="profile-page__banner-empty"></div>';
 
   app.querySelector('.profile-page__content').innerHTML =
-    '<section class="profile-page__hero"><button class="app-topbar__menu-button profile-page__back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="profile-page__banner">' + banner + '</div>' +
+    '<section class="profile-page__hero"><button class="page-back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="profile-page__banner">' + banner + '</div>' +
     '<div class="profile-page__avatar">' + avatar + '</div>' +
     '<div class="profile-page__identity"><div class="profile-page__heading"><h1>' + escapeHTML(displayName) + '</h1></div>' +
     (profile.id === currentUser.id
@@ -3256,7 +3298,7 @@ async function renderProfilePage(currentUser, username) {
       : '<p class="profile-page__favorites-empty">Nenhum jogo favorito destacado.</p>';
     const actions = favoritesList.parentElement.querySelector('[data-favorites-actions]');
     if (actions) actions.innerHTML = isOwnProfile && favoriteGames.length
-      ? '<button class="profile-page__icon-action" type="button" data-favorites-edit aria-label="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '" title="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '"><i class="fa-solid ' + (editingFavoriteGames ? 'fa-check' : 'fa-pen-to-square') + '" aria-hidden="true"></i></button>'
+      ? '<button class="profile-page__icon-action" type="button" data-favorites-edit aria-label="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '" title="' + (editingFavoriteGames ? 'Concluir edição dos favoritos' : 'Editar favoritos') + '">Editar</button>'
       : '';
     actions?.querySelector('[data-favorites-edit]')?.addEventListener('click', () => {
       editingFavoriteGames = !editingFavoriteGames;
@@ -3309,32 +3351,30 @@ async function renderProfilePage(currentUser, username) {
   if (profileReviewsContainer) {
     const reviews = profileReviews || [];
     profileReviewsContainer.innerHTML = profileReviewsError
-      ? '<p class="profile-page__reviews-empty">Não foi possível carregar as avaliações.</p>'
+      ? '<p class="empty-state profile-page__reviews-empty">Não foi possível carregar as avaliações.</p>'
       : reviews.length
         ? reviews.map((review) => {
           const game = review.games || {};
           const gameTitle = game.title || 'Jogo';
           const cover = game.cover_url
-            ? '<img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(gameTitle) + '" loading="lazy">'
-            : '<span class="profile-page__published-review-cover-empty">Sem capa</span>';
-          const rating = Number(review.rating || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            ? '<img class="review-card__cover" src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(gameTitle) + '" loading="lazy">'
+            : '<span class="review-card__cover review-card__cover--empty">Sem capa</span>';
           const date = review.created_at ? relativeTime(review.created_at) : '';
-          const year = game.release_year ? ' <span class="profile-page__published-review-year">(' + escapeHTML(game.release_year) + ')</span>' : '';
+          const formattedYear = formatGameYear(game.release_year);
+          const year = formattedYear ? '<span class="review-card__game-year"> (' + escapeHTML(formattedYear) + ')</span>' : '';
           const body = review.body?.trim()
-            ? '<p class="profile-page__published-review-text">' + escapeHTML(review.body.trim()) + '</p>'
+            ? '<p class="review-card__text">' + escapeHTML(review.body.trim()) + '</p>'
             : '';
-          const markers = (review.liked_game ? '<i class="fa-solid fa-heart" aria-label="Curtiu o jogo" title="Curtiu o jogo"></i>' : '') +
-            (review.status === 'completed' ? '<i class="fa-solid fa-trophy" aria-label="Jogo zerado" title="Jogo zerado"></i>' : '');
           return '<a class="profile-page__published-review" href="#/review/' + encodeURIComponent(review.id) + '" aria-label="Abrir avaliação de ' + escapeHTML(gameTitle) + '">' +
             '<span class="profile-page__published-review-cover">' + cover + '</span>' +
             '<span class="profile-page__published-review-content">' +
-              '<span class="profile-page__published-review-title">' + escapeHTML(gameTitle) + year + '</span>' +
-              '<span class="profile-page__published-review-meta"><span class="profile-page__published-review-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ' + rating + '</span>' +
-              (date ? '<time datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(date) + '</time>' : '') + markers + '</span>' +
+              '<h3 class="review-card__game-heading">' + escapeHTML(gameTitle) + year + '</h3>' +
+              '<div class="review-card__details">' + ratingStarsMarkup(review.rating) + reviewBadgesMarkup(review) +
+                (date ? '<time class="review-card__timestamp" datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(date) + '</time>' : '') + '</div>' +
               body +
             '</span></a>';
         }).join('')
-        : '<p class="profile-page__reviews-empty">Este usuário ainda não publicou avaliações.</p>';
+        : '<p class="empty-state profile-page__reviews-empty">Este usuário ainda não publicou avaliações.</p>';
   }
 
   const createdListsContainer = app.querySelector('[data-profile-created-lists]');
@@ -3365,7 +3405,7 @@ async function renderProfilePage(currentUser, username) {
       const headingActions = app.querySelector('[data-lists-heading-actions]');
       if (headingActions) {
         headingActions.innerHTML = isOwnProfile && publicLists.length < 5
-          ? '<button class="profile-page__icon-action" type="button" data-list-create aria-label="Criar lista" title="Criar lista"><i class="fa-solid fa-square-plus" aria-hidden="true"></i></button>'
+          ? '<button class="profile-page__icon-action" type="button" data-list-create aria-label="Criar lista" title="Criar lista">Nova lista</button>'
           : '';
         headingActions.querySelector('[data-list-create]')?.addEventListener('click', () => {
           openGameListCreator(currentUser, async (createdList) => {
@@ -3412,7 +3452,7 @@ async function renderProfilePage(currentUser, username) {
 function settingsPageMarkup() {
   return `
     <section class="settings-page" aria-labelledby="settings-page-title">
-      <header class="settings-page__heading">
+      <header class="page-header settings-page__heading">
         <h1 id="settings-page-title">Configurações</h1>
         <p>Personalize o Ludus.</p>
       </header>
@@ -3437,7 +3477,7 @@ function renderSettingsPage(user) {
   app.innerHTML = `
     <div class="feed-shell settings-page-shell">
       ${sharedSideMenuMarkup(user)}
-      <button class="app-topbar__menu-button profile-page__back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <button class="page-back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main settings-page__main">
         ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <div class="feed-main__container">${settingsPageMarkup()}</div>
@@ -3717,7 +3757,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
       ? '<img class="composer__game-cover" src="' + escapeHTML(game.cover_url) + '" alt="">'
       : '<span class="composer__cover-empty">Sem capa</span>') +
       '<span class="composer__game-info"><strong>' + escapeHTML(game.title || 'Jogo') + '</strong>' +
-      (game.release_year ? '<small class="composer__game-year">' + escapeHTML(game.release_year) + '</small>' : '') +
+      (formatGameYear(game.release_year) ? '<small class="composer__game-year">' + escapeHTML(formatGameYear(game.release_year)) + '</small>' : '') +
       '<span class="composer__average" data-game-average>Calculando média…</span><small class="composer__selected-caption">' + caption + '</small></span>' +
       (caption === 'Jogo selecionado' && !existingReview && !preselectedGame ? '<button type="button" data-change-game>Trocar</button>' : '');
     const averageNode = selected.querySelector('[data-game-average]');
@@ -3790,9 +3830,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
       }
       if (!data?.data?.length) { results.innerHTML = '<p class="composer__hint">Nenhum jogo encontrado. Tente outro nome.</p>'; return; }
       results.innerHTML = data.data.map((game) => {
-        const releaseDate = Number(game.release_date);
-        const releaseYear = Number.isFinite(releaseDate) && releaseDate > 0
-          ? new Date(releaseDate * 1000).getUTCFullYear() : null;
+        const releaseYear = formatGameYear(game.release_date);
         return '<button class="composer__result" type="button" data-game-id="' + Number(game.id) + '" data-game-name="' + escapeHTML(game.name) + '" data-game-year="' + (releaseYear || '') + '">' +
           '<span class="composer__result-info"><strong>' + escapeHTML(game.name) + '</strong><small>(' + (releaseYear || 'Ano não informado') + ')</small></span><span>Selecionar ↗</span></button>';
       }).join('');

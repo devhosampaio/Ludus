@@ -1613,7 +1613,8 @@ select {
   max-width: 760px;
   min-width: 0;
   margin: 0 auto !important;
-  padding: var(--space-md) !important;
+  padding-block: var(--page-top) 0;
+  padding-inline: 0;
   box-sizing: border-box;
 }
 .feed-content {
@@ -5505,7 +5506,6 @@ html {
 .profile-page__hero,
 .profile-page__favorites,
 .profile-page__lists,
-.profile-page__published-reviews,
 .profile-page__loading,
 .profile-page__empty {
   min-width: 0;
@@ -6147,6 +6147,7 @@ buttonbutton.profile-page__favorite-slot {
   outline-offset: 0;
 }
 .search-page .search-page__form svg {
+  display: block;
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
@@ -6664,32 +6665,6 @@ buttonbutton.profile-page__favorite-slot {
   outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
   outline-offset: 2px;
 }
-.notifications-page .profile-page__back-button { display: none !important; }
-@media (min-width: 768px) {
-  .notifications-page .app-topbar { display: none !important; }
-  .notifications-page .profile-page__back-button { display: inline-flex !important; }
-}
-.notifications-page [data-notifications-back] {
-  position: fixed;
-  top: var(--space-sm);
-  left: 15px;
-  z-index: 103;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  border: var(--border-width) solid var(--color-text-subtle);
-  border-radius: var(--radius-round);
-  background: transparent;
-  box-shadow: none;
-  color: var(--color-text-subtle);
-}
-.notifications-page [data-notifications-back] i {
-  color: var(--color-text-subtle);
-  font-size: var(--font-size-lg);
-}
 @media (hover: none) {
   .notifications-page .notifications-page__list .notifications__delete {
     opacity: 1;
@@ -6716,32 +6691,6 @@ buttonbutton.profile-page__favorite-slot {
 
 
 /* Configurações — página plana, alinhada à coluna do feed. */
-.settings-page-shell .profile-page__back-button { display: none; }
-@media (min-width: 768px) {
-  .settings-page-shell .app-topbar { display: none; }
-  .settings-page-shell .profile-page__back-button { display: inline-flex; }
-}
-.settings-page-shell [data-settings-back] {
-  position: fixed;
-  top: var(--space-sm);
-  left: 15px;
-  z-index: 103;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  border: var(--border-width) solid var(--color-text-subtle);
-  border-radius: var(--radius-round);
-  background: transparent;
-  box-shadow: none;
-  color: var(--color-text-subtle);
-}
-.settings-page-shell [data-settings-back] i {
-  color: var(--color-text-subtle);
-  font-size: var(--font-size-lg);
-}
 .settings-page__main {
   box-sizing: border-box;
   min-height: 100vh;
@@ -6872,3 +6821,332 @@ buttonbutton.profile-page__favorite-slot {
   .settings-page__heading { margin-bottom: var(--space-xl); }
   .settings-page__row { gap: var(--space-md); min-height: 72px; }
 }
+
+
+/* Padronização de páginas — fundação e botão de voltar único. */
+:root {
+  --page-gutter: var(--space-md);
+  --page-top: var(--space-lg);
+  --page-back-size: 44px;
+  --page-back-top: calc(var(--page-top) - 5px);
+}
+.feed-shell .page-back-button {
+  position: fixed;
+  top: var(--page-back-top);
+  left: 16px;
+  z-index: 103;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--page-back-size);
+  height: var(--page-back-size);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-round);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-muted);
+}
+.feed-shell .page-back-button i {
+  display: block;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+  font-size: var(--icon-size-md);
+  line-height: 1;
+}
+@media (max-width: 767px) {
+  .feed-shell .page-back-button { display: none; }
+}
+
+
+/* Padronização de páginas — eixo horizontal e linhas de lista. */
+.search-page__header {
+  width: 100%;
+  padding-inline: var(--page-gutter);
+}
+.search-page__container {
+  padding-inline: 0;
+}
+.notifications-page__content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: 0;
+}
+.notifications-page .notifications-page__list .notifications__item-row {
+  padding-inline: var(--page-gutter);
+}
+.notifications-page .notifications-page__list .notifications__item {
+  padding-inline: 0;
+}
+.notifications-page .notifications-page__list .notifications__delete {
+  margin-right: 0;
+}
+.search-results-group .search-result,
+.profile-page__published-review,
+.settings-page__row,
+.review-card {
+  padding-block: var(--space-md);
+  padding-inline: var(--page-gutter);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.search-results-group .search-result:hover,
+.profile-page__published-review:hover,
+.settings-page__row:hover,
+.review-card:hover {
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+}
+.search-results-group .search-result:last-child,
+.profile-page__published-review:last-child {
+  border-bottom: 0;
+}
+
+
+/* Padronização de páginas — origem vertical e conteúdo interno. */
+:root { --page-top: var(--space-md); }
+.feed-tabs,
+.feed-page-header {
+  padding-inline: var(--page-gutter);
+}
+.search-page__header { padding-top: var(--page-top); }
+.search-page__container { padding-top: 0; }
+.notifications-page__content { padding-top: var(--page-top); }
+.settings-page {
+  padding-top: 0;
+  padding-inline: 0;
+}
+.profile-page__hero { padding-top: 0; }
+.profile-page__identity,
+.profile-page__bio,
+.profile-page__joined,
+.profile-page__stats,
+.profile-page__favorites,
+.profile-page__lists,
+.profile-page__published-reviews,
+.profile-page__loading,
+.profile-page__empty {
+  padding-inline: var(--page-gutter);
+}
+
+
+/* Padronização de páginas — cabeçalho e estados vazios compartilhados. */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding-bottom: var(--space-lg);
+  margin: 0;
+}
+.page-header h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+}
+.page-header p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+}
+.page-header > button,
+.page-header__action {
+  align-self: baseline;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-block: var(--space-xl);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  text-align: left;
+}
+.empty-state h2,
+.empty-state strong {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+.empty-state p,
+.empty-state span {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+}
+
+
+/* Padronização de páginas — escala tipográfica, controles e mídias. */
+:root {
+  --page-title-size: 28px;
+  --page-section-title-size: 18px;
+  --page-row-title-size: 15px;
+  --page-body-size: 15px;
+  --page-caption-size: 13px;
+  --page-eyebrow-size: 12px;
+  --page-secondary-control-height: 36px;
+  --page-primary-control-height: 44px;
+  --page-icon-size: 20px;
+  --page-chip-icon-size: 16px;
+  --page-avatar-size: 40px;
+  --page-profile-avatar-size: 96px;
+  --page-review-cover-width: 78px;
+  --page-review-cover-height: 110px;
+  --page-search-cover-width: 44px;
+  --page-search-cover-height: 62px;
+  --page-list-cover-size: 56px;
+  --page-media-radius: 8px;
+}
+.page-header h1 { font-size: var(--page-title-size); }
+.page-header p,
+.empty-state p,
+.empty-state span { font-size: 14px; }
+.profile-page__section-heading h2,
+.profile-page__favorites-heading h2,
+.profile-page__lists-heading h2,
+.profile-page__reviews-heading h2 { font-size: var(--page-section-title-size); }
+.profile-page__favorite img,
+.profile-page__favorite-empty {
+  border-radius: var(--page-media-radius);
+}
+.profile-page__list-covers {
+  flex-basis: var(--page-list-cover-size);
+  width: var(--page-list-cover-size);
+  border-radius: var(--page-media-radius);
+}
+.profile-page__list-covers img { border-radius: 0; }
+.profile-page__stats {
+  padding-bottom: 20px;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.profile-page__published-review-cover {
+  flex: 0 0 var(--page-review-cover-width);
+  width: var(--page-review-cover-width);
+  height: var(--page-review-cover-height);
+  aspect-ratio: auto;
+  border-radius: var(--page-media-radius);
+}
+.profile-page__published-review-cover img,
+.profile-page__published-review-cover-empty {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--page-media-radius);
+}
+.profile-page__published-review-content { gap: var(--space-sm); }
+.profile-page__published-review .review-card__game-heading {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.profile-page__published-review .review-card__game-year {
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+.profile-page__published-review .review-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.profile-page__published-review .review-card__rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-rating);
+  font-size: 14px;
+  line-height: 1;
+}
+.profile-page__published-review .review-card__rating-stars .fa-regular { color: var(--color-text-muted); }
+.profile-page__published-review .review-card__rating-value {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.profile-page__published-review .review-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.profile-page__published-review .review-card__badge--liked { color: var(--color-like); }
+.profile-page__published-review .review-card__badge--completed { color: var(--color-status-completed-text); }
+.profile-page__published-review .review-card__badge--playing { color: var(--color-status-playing-text); }
+.profile-page__published-review .review-card__badge--abandoned { color: var(--color-danger); }
+.profile-page__published-review .review-card__timestamp {
+  color: var(--color-text-muted);
+  font-size: var(--page-caption-size);
+  font-weight: 400;
+}
+.profile-page__published-review .review-card__text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--page-body-size);
+  line-height: 1.45;
+}
+.profile-page__favorites-actions .profile-page__icon-action,
+.profile-page__lists-heading-actions .profile-page__icon-action {
+  min-height: var(--page-secondary-control-height);
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-page__favorites-actions .profile-page__icon-action:hover,
+.profile-page__lists-heading-actions .profile-page__icon-action:hover {
+  border: 0;
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  color: var(--color-accent);
+}
+.search-result__cover {
+  width: var(--page-search-cover-width);
+  height: var(--page-search-cover-height);
+  flex-basis: var(--page-search-cover-width);
+  border-radius: var(--page-media-radius);
+}
+.review-card__game-heading { font-size: var(--page-section-title-size); font-weight: 700; }
+.review-card__game-year { color: var(--color-text-muted); font-size: 16px; font-weight: 400; }
+.review-card__text { font-size: var(--page-body-size); line-height: 1.45; }
+
+
+/* Ajuste do gutter: os contêineres ficam neutros e cada linha aplica o recuo. */
+.search-page__initial,
+.search-page__empty { padding-inline: var(--page-gutter); }
+.notifications-page__heading,
+.settings-page__heading,
+.settings-page__section-label,
+.profile-page__reviews-heading {
+  padding-inline: var(--page-gutter);
+}
+.profile-page__published-reviews { padding-inline: 0; }
