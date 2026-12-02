@@ -1613,7 +1613,8 @@ select {
   max-width: 760px;
   min-width: 0;
   margin: 0 auto !important;
-  padding: var(--space-md) !important;
+  padding-block: var(--page-top) 0 !important;
+  padding-inline: 0 !important;
   box-sizing: border-box;
 }
 .feed-content {
@@ -6901,4 +6902,31 @@ buttonbutton.profile-page__favorite-slot {
 .search-results-group .search-result:last-child,
 .profile-page__published-review:last-child {
   border-bottom: 0;
+}
+
+
+/* Padronização de páginas — origem vertical e conteúdo interno. */
+:root { --page-top: var(--space-md); }
+.feed-tabs,
+.feed-page-header {
+  padding-inline: var(--page-gutter);
+}
+.search-page__header { padding-top: var(--page-top); }
+.search-page__container { padding-top: 0; }
+.notifications-page__content { padding-top: var(--page-top); }
+.settings-page {
+  padding-top: var(--page-top);
+  padding-inline: var(--page-gutter);
+}
+.profile-page__hero { padding-top: 0; }
+.profile-page__identity,
+.profile-page__bio,
+.profile-page__joined,
+.profile-page__stats,
+.profile-page__favorites,
+.profile-page__lists,
+.profile-page__published-reviews,
+.profile-page__loading,
+.profile-page__empty {
+  padding-inline: var(--page-gutter);
 }
