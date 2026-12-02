@@ -1530,6 +1530,9 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
           <div class="newcomers-section__heading"><button type="button" data-newcomers-more hidden></button></div>
           <div class="newcomers-list" data-newcomers-list></div>
         </section>
+        <header class="page-header feed-page-header" data-saved-page-header hidden>
+          <div><h1>Listas salvas</h1><p>Avaliações que você guardou.</p></div>
+        </header>
         <section class="feed-content" aria-label="Atividade da comunidade">
           <div class="feed-list feed-list--loading" data-feed-list aria-busy="true" aria-label="Carregando avaliações"><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article></div>
         </section>
@@ -1750,6 +1753,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   });
 
   const feedContent = app.querySelector('.feed-content');
+  const savedPageHeader = app.querySelector('[data-saved-page-header]');
   let activeFeedMode = 'home';
   const renderFeed = (mode = 'home') => {
     try {
@@ -1759,6 +1763,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     const isHome = mode === 'home';
     newcomersSection.hidden = true;
     feedContent.hidden = false;
+    if (savedPageHeader) savedPageHeader.hidden = mode !== 'saved';
     feedList.classList.toggle('is-popular-feed', mode === 'popular');
 
     let visibleReviews = [...(reviews || [])];
@@ -1794,12 +1799,16 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     });
 
     if (!visibleReviews.length) {
-      const message = mode === 'following'
-        ? 'As avaliações de quem você segue aparecerão aqui.'
-        : mode === 'saved'
-          ? 'As avaliações que você adicionar à lista aparecerão aqui.'
+      if (mode === 'saved') {
+        feedList.innerHTML = '<div class="empty-state"><h2>Nada salvo ainda.</h2><p>Salve avaliações para encontrá-las aqui depois.</p></div>';
+      } else if (mode === 'home') {
+        feedList.innerHTML = '<div class="empty-state"><h2>O feed ainda está em silêncio.</h2><p>Siga jogadores ou publique uma avaliação para começar.</p></div>';
+      } else {
+        const message = mode === 'following'
+          ? 'As avaliações de quem você segue aparecerão aqui.'
           : 'Ainda não há avaliações publicadas pela comunidade.';
-      feedList.innerHTML = '<div class="feed-empty"><span class="feed-empty__number">01</span><h3>O feed ainda está em silêncio.</h3><p>' + message + '</p><span class="feed-empty__note">CADA JOGO TEM UMA HISTÓRIA.</span></div>';
+        feedList.innerHTML = '<div class="empty-state"><h2>Nenhuma avaliação encontrada.</h2><p>' + message + '</p></div>';
+      }
       return;
     }
 
