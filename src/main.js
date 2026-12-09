@@ -401,6 +401,12 @@ function sharedSideMenuMarkup(user) {
       <button class="side-menu__item" type="button" data-feed-mode="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg><span>Listas salvas</span></button>
       <button class="side-menu__item" type="button" data-side-review><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Avaliar</span></button>
     </nav>
+    <div class="side-menu__footer">
+      <button class="side-menu__item side-menu__signout" type="button" data-side-signout>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+        <span>Sair da conta</span>
+      </button>
+    </div>
   </header>
   <nav class="bottom-nav" aria-label="Navegação inferior">
     <button class="bottom-nav__item" type="button" data-bottom-home data-bottom-route="home" aria-label="Início" title="Início"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
@@ -1208,6 +1214,18 @@ async function setupSharedSideMenu(user, profile = null) {
   root.querySelector('[data-side-notifications]')?.addEventListener('click', () => navigateToNotifications(user));
   root.querySelector('[data-side-settings]')?.addEventListener('click', () => navigateToSettings(user));
   root.querySelector('[data-side-review]')?.addEventListener('click', () => openReviewComposer(user));
+  root.querySelector('[data-side-signout]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await signOut();
+      renderAuth('welcome');
+    } catch (error) {
+      console.error('[Ludus] Falha ao sair:', error);
+      window.alert(error?.message || 'Não foi possível sair da conta. Tente novamente.');
+      button.disabled = false;
+    }
+  });
 
   app.querySelector('[data-bottom-home]')?.addEventListener('click', () => navigateToFeed(user));
   app.querySelector('[data-bottom-search]')?.addEventListener('click', () => navigateToSearch(user));
