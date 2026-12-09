@@ -1563,7 +1563,6 @@ function setupAdminUsersSection(adminUser) {
 
 async function renderSignedIn(user, initialFeedMode = 'home') {
   console.debug('[Ludus] renderSignedIn:', user?.id, window.location.hash);
-  setupDeveloperInspector();
   // Evita reconstruir o feed quando o Supabase restaura/renova a sessão ao voltar à aba.
   // A tela já está montada e os dados permanecem visíveis, sem piscar para o estado de carregamento.
   if (activeUser?.id === user.id && app.querySelector('[data-feed-list]') &&
@@ -2973,12 +2972,10 @@ function renderNotificationsPage(currentUser) {
       ${sharedSideMenuMarkup(currentUser)}
       <button class="page-back-button" type="button" data-notifications-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main notifications-page__main">
-        ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <section class="notifications-page__content">
           <div class="page-header notifications-page__heading">
             <div class="notifications-page__title-group">
               <h1>Notificações</h1>
-              <p>Acompanhe as novidades e interações da comunidade.</p>
             </div>
             <button type="button" class="notifications-page__read-all" data-notifications-read-all>Marcar todas como lidas</button>
           </div>
@@ -2989,7 +2986,6 @@ function renderNotificationsPage(currentUser) {
       </main>
     </div>`;
 
-  app.querySelector('[data-header-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
   app.querySelector('[data-notifications-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
   setupSharedSideMenu(currentUser);
 }
