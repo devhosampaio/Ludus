@@ -7150,3 +7150,33 @@ buttonbutton.profile-page__favorite-slot {
   padding-inline: var(--page-gutter);
 }
 .profile-page__published-reviews { padding-inline: 0; }
+
+
+/* Mantém a ação de sair presa à base do menu lateral no desktop. */
+@media (min-width: 1101px) {
+  .side-menu--left {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--page-top-gap) - var(--page-top-gap));
+  }
+
+  .side-menu--left .side-menu__footer {
+    margin-top: auto;
+    padding-top: var(--space-md);
+  }
+
+  .side-menu--left .side-menu__signout {
+    width: 100%;
+    color: var(--color-text-muted);
+  }
+
+  .side-menu--left .side-menu__signout:hover,
+  .side-menu--left .side-menu__signout:focus-visible {
+    color: var(--color-danger, var(--color-text));
+  }
+
+  .side-menu--left .side-menu__signout:disabled {
+    cursor: wait;
+    opacity: .6;
+  }
+}
