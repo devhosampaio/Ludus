@@ -7191,7 +7191,7 @@ button.profile-page__favorite-slot {
   overflow-wrap: anywhere;
   white-space: normal;
 }
-/* Keep the supplied logo proportional, including its dark tagline. */
+/* Keep the supplied logo proportional, preserving its transparent background. */
 .side-menu__brand img,
 .app-topbar__brand img,
 .landing-brand img {
@@ -7201,9 +7201,9 @@ button.profile-page__favorite-slot {
   height: auto;
   aspect-ratio: 3 / 1;
   object-fit: contain;
-  background: #fff;
+  background: transparent;
   border-radius: var(--radius-md);
-  padding: 4px;
+  padding: 0;
 }
 .side-menu__brand img { width: 156px; }
 .app-topbar__brand img { width: 120px; }
