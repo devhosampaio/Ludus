@@ -7,15 +7,40 @@ function requireClient() {
 
 export async function signUp({ username, displayName, email, password }) {
   const client = requireClient();
+  const normalizedUsername = username.trim();
+  const usernameTakenMessage = 'Este nome de usuário já está em uso. Escolha outro.';
+  const usernameExists = async () => {
+    const { data: profile, error: lookupError } = await client.from('profiles')
+      .select('username').eq('username', normalizedUsername).maybeSingle();
+    if (lookupError) throw lookupError;
+    return Boolean(profile);
+  };
+  let taken;
+  try {
+    taken = await usernameExists();
+  } catch {
+    throw new Error('Não foi possível verificar o nome de usuário. Tente novamente.');
+  }
+  if (taken) throw new Error(usernameTakenMessage);
+
   const { data, error } = await client.auth.signUp({
     email,
     password,
     options: {
-      data: { username: username.trim(), display_name: displayName.trim() },
+      data: { username: normalizedUsername, display_name: displayName.trim() },
       emailRedirectTo: window.location.origin + window.location.pathname
     }
   });
-  if (error) throw error;
+  if (error) {
+    // Another signup may claim the username after the availability check.
+    // Recheck database failures without masking unrelated signup errors.
+    if (error.code === 'unexpected_failure' || error.message === 'Database error saving new user') {
+      let nowTaken = false;
+      try { nowTaken = await usernameExists(); } catch {}
+      if (nowTaken) throw new Error(usernameTakenMessage);
+    }
+    throw error;
+  }
   return data;
 }
 
