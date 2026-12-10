@@ -2818,7 +2818,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
           <section class="search-page__results" aria-live="polite">
             <div class="empty-state search-page__initial">
               <strong>Busque jogos e jogadores</strong>
-              <span>Digite pelo menos 2 letras.</span>
+              
             </div>
           </section>
         </div>
@@ -2848,7 +2848,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     });
   };
   const renderInitial = () => {
-    results.innerHTML = '<div class="empty-state search-page__initial"><strong>Busque jogos e jogadores</strong><span>Digite pelo menos 2 letras.</span></div>';
+    results.innerHTML = '<div class="empty-state search-page__initial"><strong>Busque jogos e jogadores</strong></div>';
   };
   const renderLoading = () => {
     results.innerHTML = '<div class="search-page__skeleton" aria-label="Carregando resultados">' +
