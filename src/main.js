@@ -3450,56 +3450,7 @@ function renderAuth(mode = 'login') {
     return;
   }
 
-  const isWelcome = mode === 'welcome';
-
-  if (isWelcome) {
-    app.innerHTML = `
-      <main class="landing-page">
-        <header class="landing-header">
-          <a class="landing-brand" href="#" aria-label="Ludus — página inicial"><span class="ludus-logo-mark" aria-hidden="true"></span></a>
-          <button class="landing-login" type="button" data-mode="login">Entrar</button>
-        </header>
-
-        <section class="landing-hero" aria-labelledby="landing-title">
-          <div class="landing-hero__copy">
-            <p class="landing-eyebrow">SUA COMUNIDADE GAMER</p>
-            <h1 id="landing-title">Seu jeito de <span>viver os jogos.</span></h1>
-            <p class="landing-hero__description">Avalie o que você joga, descubra novos títulos e compartilhe suas experiências com outros jogadores.</p>
-            <div class="landing-actions">
-              <button class="landing-button landing-button--primary" type="button" data-mode="signup">Criar minha conta <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-              <button class="landing-button landing-button--secondary" type="button" data-mode="login">Já tenho uma conta</button>
-            </div>
-          </div>
-
-          <figure class="landing-artwork">
-            <img src="https://www.rockstargames.com/VI/_next/static/media/Jason_and_Lucia_Robbery_landscape.09c8a~do21h4p.jpg?akim=1&imdensity=1&imwidth=1920" alt="Arte promocional de Grand Theft Auto VI com Jason e Lucia em Vice City" fetchpriority="high">
-            <figcaption class="landing-artwork__credits"><span>Grand Theft Auto VI</span><span>Rockstar Games</span></figcaption>
-          </figure>
-        </section>
-
-        <section class="landing-features" aria-label="O que você pode fazer no Ludus">
-          <article class="landing-feature">
-            <span class="landing-feature__icon"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
-            <div><h2>Avalie</h2><p>Registre suas notas e opiniões sobre os jogos que fazem parte da sua história.</p></div>
-          </article>
-          <article class="landing-feature">
-            <span class="landing-feature__icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
-            <div><h2>Descubra</h2><p>Encontre novos jogos e veja o que a comunidade está jogando.</p></div>
-          </article>
-          <article class="landing-feature">
-            <span class="landing-feature__icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
-            <div><h2>Compartilhe</h2><p>Conecte-se com jogadores e acompanhe avaliações e listas.</p></div>
-          </article>
-        </section>
-
-        <footer class="landing-footer"><span>Ludus</span><span>Uma comunidade feita por quem joga.</span></footer>
-      </main>`;
-
-    app.querySelectorAll('[data-mode]').forEach((button) => {
-      button.addEventListener('click', () => renderAuth(button.dataset.mode));
-    });
-    return;
-  }
+  if (mode === 'welcome') mode = 'login';
 
   const isSignup = mode === 'signup';
   const fields = isSignup
@@ -3508,13 +3459,10 @@ function renderAuth(mode = 'login') {
   const passwordAutocomplete = isSignup ? 'new-password' : 'current-password';
 
   app.innerHTML = [
-    '<main class="container auth-shell auth-shell--split">',
-    '<div class="row">',
-    '<section class="col-sm-6 col-md-5 col-md-offset-1">',
-    '<h1>Ludus</h1>',
-    '<p class="lead">Entre para acompanhar avaliações e compartilhar seus jogos.</p>',
-    '</section>',
-    '<section class="col-sm-6 col-md-5 auth-panel panel panel-default" aria-label="' + (isSignup ? 'Criar conta' : 'Entrar no Ludus') + '"><div class="panel-body auth-panel__inner">',
+    '<main class="auth-entry">',
+    '<figure class="auth-entry__artwork"><img src="https://www.rockstargames.com/VI/_next/static/media/Jason_and_Lucia_Robbery_landscape.09c8a~do21h4p.jpg?akim=1&imdensity=1&imwidth=1920" alt="Arte promocional de Grand Theft Auto VI com Jason e Lucia em Vice City" fetchpriority="high"><figcaption class="auth-entry__caption"><strong>Grand Theft Auto VI</strong><span>Rockstar Games</span></figcaption></figure>',
+    '<section class="auth-panel auth-entry__panel" aria-label="' + (isSignup ? 'Criar conta' : 'Entrar no Ludus') + '"><div class="auth-panel__inner">',
+    '<a class="auth-entry__brand" href="#" aria-label="Ludus — início"><span class="ludus-logo-mark" aria-hidden="true"></span></a>',
     '<nav class="auth-switch btn-group btn-group-justified" aria-label="Acesso à conta"><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (!isSignup ? 'is-active' : '') + '" type="button" data-mode="login" ' + (!isSignup ? 'aria-current="page"' : '') + '>Entrar</button></div><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (isSignup ? 'is-active' : '') + '" type="button" data-mode="signup" ' + (isSignup ? 'aria-current="page"' : '') + '>Criar conta</button></div></nav>',
     '<div class="auth-panel__heading"><h2>' + (isSignup ? 'Criar conta' : 'Entrar no Ludus') + '</h2></div>',
     '<form class="auth-form" id="auth-form">' + fields,
@@ -3527,7 +3475,7 @@ function renderAuth(mode = 'login') {
     (isSignup ? '<button class="btn btn-link" type="button" data-resend-confirmation hidden>Reenviar e-mail de confirmação</button>' : ''),
     '</form>',
     '<div class="terms-modal" data-terms-modal hidden><div class="terms-modal__backdrop" data-terms-close></div><section class="terms-modal__dialog panel panel-default" role="dialog" aria-modal="true" aria-labelledby="terms-title"><div class="panel-body"><button class="close terms-modal__close" type="button" data-terms-close aria-label="Fechar">×</button><h3 id="terms-title">Termos de serviço</h3><p>Este é um texto provisório. Os termos oficiais de serviço do Ludus ainda serão publicados.</p><p>Ao utilizar a plataforma, esperamos que todas as pessoas tratem a comunidade com respeito, não publiquem conteúdo ilegal ou ofensivo e respeitem os direitos de terceiros.</p><p>As funcionalidades, regras de convivência, privacidade e condições de uso serão detalhadas nesta página quando os termos oficiais forem definidos.</p><p>Versão provisória — não é o texto final.</p></div></section></div>',
-    '</div></section></div></main>'
+    '</div></section></main>'
   ].join('');
 
   app.querySelectorAll('[data-mode]').forEach((button) => {
