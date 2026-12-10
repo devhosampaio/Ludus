@@ -5226,6 +5226,7 @@ html {
 .profile-page__hero,
 .profile-page__favorites,
 .profile-page__lists,
+.profile-page__published-reviews,
 .profile-page__loading,
 .profile-page__empty {
   min-width: 0;
@@ -5436,6 +5437,7 @@ button.profile-page__favorite-slot {
 .profile-page__favorites-heading,
 .profile-page__lists-heading,
 .profile-page__reviews-heading {
+  min-height: var(--space-3xl);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5623,6 +5625,10 @@ buttonbutton.profile-page__favorite-slot {
 }
 
 .profile-page__list-cover-empty {
+  text-align: center;
+  padding: var(--space-xs);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
   display: grid;
   grid-column: 1 / -1;
   grid-row: 1 / -1;
@@ -6792,8 +6798,8 @@ buttonbutton.profile-page__favorite-slot {
 }
 .profile-page__list-covers img { border-radius: 0; }
 .profile-page__stats {
-  padding-bottom: 20px;
-  border-bottom: var(--border-width) solid var(--color-border);
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .profile-page__published-review-cover {
   flex: 0 0 var(--page-review-cover-width);
@@ -6898,11 +6904,10 @@ buttonbutton.profile-page__favorite-slot {
 .search-page__initial,
 .search-page__empty { padding-inline: var(--page-gutter); }
 .settings-page__heading,
-.settings-page__section-label,
-.profile-page__reviews-heading {
+.settings-page__section-label {
   padding-inline: var(--page-gutter);
 }
-.profile-page__published-reviews { padding-inline: 0; }
+
 
 
 /* Mantém a ação de sair presa à base do menu lateral no desktop. */
