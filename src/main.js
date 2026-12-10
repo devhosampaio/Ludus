@@ -2994,8 +2994,8 @@ async function openProfileEditor(user, profile) {
         <label class="profile-editor__field"><span>Nome de usuário</span><div class="profile-editor__username"><input name="username" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9._-]+" required value="${escapeHTML(profile.username || '')}" autocomplete="username"></div><small>Utilize letras, números e caracteres especiais</small></label>
         <label class="profile-editor__field"><span>Biografia</span><textarea name="bio" maxlength="240" rows="3" placeholder="Conte um pouco sobre você…">${escapeHTML(profile.bio || '')}</textarea><small>Até 240 caracteres</small></label>
         <div class="profile-editor__uploads">
-          <label class="profile-editor__upload"><span>Foto de perfil</span><div class="profile-editor__preview profile-editor__preview--avatar" data-avatar-preview>${profile.avatar_url ? '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">' : '<span>' + escapeHTML((profile.display_name || profile.username || 'L').charAt(0).toUpperCase()) + '</span>'}</div><input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP ou GIF · até 5 MB. GIFs mantêm a animação.</small></label>
-          <label class="profile-editor__upload"><span>Imagem de capa</span><div class="profile-editor__preview profile-editor__preview--banner" data-banner-preview>${profile.banner_url ? '<img src="' + escapeHTML(profile.banner_url) + '" alt="">' : '<span>Prévia da capa</span>'}</div><input type="file" name="banner" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP ou GIF · até 5 MB. GIFs mantêm a animação.</small></label>
+          <label class="profile-editor__upload"><span>Foto de perfil</span><div class="profile-editor__preview profile-editor__preview--avatar" data-avatar-preview>${profile.avatar_url ? '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">' : '<span>' + escapeHTML((profile.display_name || profile.username || 'L').charAt(0).toUpperCase()) + '</span>'}</div><div class="profile-editor__file-control"><span class="profile-editor__file-button" aria-hidden="true"><i class="fa-solid fa-upload" aria-hidden="true"></i> Escolher arquivo</span><input type="file" name="avatar" aria-label="Escolher arquivo: Foto de perfil" aria-describedby="profile-avatar-filename" accept="image/png,image/jpeg,image/webp,image/gif"></div><small class="profile-editor__filename" id="profile-avatar-filename" data-file-name="avatar" aria-live="polite">Nenhum arquivo selecionado</small><small>PNG, JPG, WEBP ou GIF · até 5 MB. GIFs mantêm a animação.</small></label>
+          <label class="profile-editor__upload"><span>Imagem de capa</span><div class="profile-editor__preview profile-editor__preview--banner" data-banner-preview>${profile.banner_url ? '<img src="' + escapeHTML(profile.banner_url) + '" alt="">' : '<span>Prévia da capa</span>'}</div><div class="profile-editor__file-control"><span class="profile-editor__file-button" aria-hidden="true"><i class="fa-solid fa-upload" aria-hidden="true"></i> Escolher arquivo</span><input type="file" name="banner" aria-label="Escolher arquivo: Imagem de capa" aria-describedby="profile-banner-filename" accept="image/png,image/jpeg,image/webp,image/gif"></div><small class="profile-editor__filename" id="profile-banner-filename" data-file-name="banner" aria-live="polite">Nenhum arquivo selecionado</small><small>PNG, JPG, WEBP ou GIF · até 5 MB. GIFs mantêm a animação.</small></label>
         </div>
         <p class="profile-editor__message" data-editor-message role="status"></p>
         <div class="profile-editor__actions"><button type="button" data-cancel>Cancelar</button><button type="submit">Salvar perfil <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></button></div>
@@ -3011,6 +3011,10 @@ async function openProfileEditor(user, profile) {
   editor.querySelector('[data-close]').addEventListener('click', close);
   editor.querySelector('[data-cancel]').addEventListener('click', close);
 
+  const updateFileName = (input) => {
+    const name = form.querySelector('[data-file-name="' + input.name + '"]');
+    name.textContent = input.files?.[0]?.name || 'Nenhum arquivo selecionado';
+  };
   let activeCropper = null;
   let activeCropUrl = null;
   let activeCropField = null;
@@ -3042,7 +3046,10 @@ async function openProfileEditor(user, profile) {
     activeCropper = null;
     if (activeCropUrl) URL.revokeObjectURL(activeCropUrl);
     activeCropUrl = null;
-    if (restoreInput && activeCropField) activeCropField.input.value = '';
+    if (restoreInput && activeCropField) {
+      activeCropField.input.value = '';
+      updateFileName(activeCropField.input);
+    }
     activeCropField = null;
     cropOverlay.hidden = true;
   };
@@ -3078,6 +3085,7 @@ async function openProfileEditor(user, profile) {
       const transfer = new DataTransfer();
       transfer.items.add(cropped);
       activeCropField.input.files = transfer.files;
+      updateFileName(activeCropField.input);
       const preview = form.querySelector(activeCropField.previewSelector);
       const previewUrl = URL.createObjectURL(cropped);
       preview.innerHTML = '<img src="' + previewUrl + '" alt="Prévia da imagem recortada">';
@@ -3088,11 +3096,13 @@ async function openProfileEditor(user, profile) {
   for (const [field, previewSelector] of [['avatar', '[data-avatar-preview]'], ['banner', '[data-banner-preview]']]) {
     const input = form.elements[field];
     input.addEventListener('change', () => {
+      updateFileName(input);
       const file = input.files?.[0];
       if (!file) return;
       if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
         message.textContent = 'Escolha imagens JPG, PNG, WEBP ou GIF de até 5 MB.';
         input.value = '';
+        updateFileName(input);
         return;
       }
       closeCropper(false);
@@ -3106,6 +3116,7 @@ async function openProfileEditor(user, profile) {
       if (typeof window.Cropper === 'undefined') {
         message.textContent = 'O editor de imagem não carregou. Atualize a página e tente novamente.';
         input.value = '';
+        updateFileName(input);
         return;
       }
       message.textContent = '';
