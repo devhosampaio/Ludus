@@ -2222,7 +2222,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
       <main class="feed-center-column feed-main profile-main">
         <header class="search-page__header">
           <form class="search-page__form" role="search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg>
             <input class="search-page__input" type="search" name="q" placeholder="Buscar jogos ou jogadores..." autocomplete="off" aria-label="Buscar jogos ou jogadores">
             <button class="search-page__clear" type="button" aria-label="Limpar busca" hidden>×</button>
           </form>
