@@ -2868,7 +2868,7 @@ async function renderProfilePage(currentUser, username) {
           : '<span class="profile-page__list-cover-empty">' + escapeHTML(Array.from(String(list.name || '').trim())[0]?.toLocaleUpperCase('pt-BR') || 'L') + '</span>';
         return '<article class="profile-page__list-card" role="button" tabindex="0" data-open-created-list="' + escapeHTML(String(list.id)) + '">' +
           '<div class="profile-page__list-covers">' + coverMarkup + '</div>' +
-          '<div class="profile-page__list-info"><h3>' + escapeHTML(list.name) + '</h3>' +
+          '<div class="profile-page__list-info"><div class="profile-page__list-heading"><h3>' + escapeHTML(list.name) + '</h3>' + (list.is_default ? '<span class="profile-page__list-badge">Automática</span>' : '') + '</div>' +
           '<span>' + list.items.length + (list.items.length === 1 ? ' jogo' : ' jogos') + '</span>' +
           (list.description?.trim() ? '<p>' + escapeHTML(list.description.trim()) + '</p>' : '') +
           '</div></article>';
