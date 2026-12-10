@@ -38,6 +38,7 @@ document.addEventListener('click', (event) => {
 document.title = 'Ludus | Comunidade de jogos';
 let activeUser = null;
 let passwordRecoveryPending = false;
+let authEventVersion = 0;
 
 function showMessage(message, type = 'info') {
   const target = document.querySelector('[data-message]');
@@ -3660,23 +3661,31 @@ if (!supabase) {
     authReady = true;
     if (event === 'PASSWORD_RECOVERY') {
       passwordRecoveryPending = true;
-      window.setTimeout(() => renderAuth('reset'), 0);
+      window.setTimeout(() => {
+        if (passwordRecoveryPending) renderAuth('reset');
+      }, 0);
+      return;
+    }
+    if (event === 'SIGNED_OUT') {
+      authEventVersion += 1;
+      passwordRecoveryPending = false;
+      activeUser = null;
+      renderAuth('welcome');
       return;
     }
     if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
       if (passwordRecoveryPending) return;
-      if (activeUser?.id === session.user.id) activeUser = session.user;
-      else {
-        window.setTimeout(() => {
-          if (!passwordRecoveryPending && activeUser?.id !== session.user.id) {
-            void renderSignedIn(session.user);
-          }
-        }, 0);
+      if (activeUser?.id === session.user.id) {
+        activeUser = session.user;
+        return;
       }
-    }
-    if (event === 'SIGNED_OUT') {
-      activeUser = null;
-      window.setTimeout(() => renderAuth('welcome'), 0);
+      const eventVersion = ++authEventVersion;
+      window.setTimeout(() => {
+        if (eventVersion === authEventVersion && !passwordRecoveryPending &&
+            activeUser?.id !== session.user.id) {
+          void renderSignedIn(session.user);
+        }
+      }, 0);
     }
   });
 
