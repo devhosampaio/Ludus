@@ -2483,20 +2483,20 @@ function openGameListViewer(list, currentUser) {
       const game = item.games || {};
       const title = game.title || 'Jogo';
       const cover = game.cover_url
-        ? '<img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(title) + '" loading="lazy">'
+        ? '<img src="' + escapeHTML(game.cover_url) + '" alt="" loading="lazy" width="120" height="180">'
         : '<span class="game-list-viewer__cover-empty">Sem capa</span>';
-      return '<button class="game-list-viewer__game" type="button" data-open-list-game="' + escapeHTML(String(game.id || '')) + '">' +
+      return '<button class="game-list-viewer__game" type="button" aria-label="Abrir página de ' + escapeHTML(title) + '" title="' + escapeHTML(title) + '" data-open-list-game="' + escapeHTML(String(game.id || '')) + '">' +
         '<span class="game-list-viewer__cover">' + cover + '</span>' +
         '<span class="game-list-viewer__game-info"><strong>' + escapeHTML(title) + '</strong></span>' +
-        '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>';
+        '</button>';
     }).join('')
     : '<p class="game-list-viewer__empty">Esta lista ainda não tem jogos.</p>';
   overlay.innerHTML = '<section class="composer game-list-viewer" role="dialog" aria-modal="true" aria-labelledby="game-list-viewer-title">' +
     '<button class="composer__close" type="button" aria-label="Fechar" data-close>×</button>' +
-    '<h2 id="game-list-viewer-title">' + escapeHTML(list.name || 'Lista') + '</h2>' +
+    '<header class="game-list-viewer__header"><h2 id="game-list-viewer-title">' + escapeHTML(list.name || 'Lista') + '</h2>' +
     (list.description?.trim() ? '<p class="game-list-viewer__description">' + escapeHTML(list.description.trim()) + '</p>' : '') +
     '<p class="game-list-viewer__count">' + games.length + (games.length === 1 ? ' jogo' : ' jogos') + '</p>' +
-    '<div class="game-list-viewer__games">' + gamesMarkup + '</div></section>';
+    '</header><div class="game-list-viewer__games">' + gamesMarkup + '</div></section>';
   app.append(overlay);
   const close = () => {
     overlay.remove();
