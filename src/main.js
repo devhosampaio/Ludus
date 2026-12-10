@@ -2237,10 +2237,6 @@ async function renderSearchPage(currentUser, initialQuery = '') {
             <button class="feed-tabs__button" type="button" role="tab" aria-selected="false" data-search-filter="users">Jogadores</button>
           </div>
           <section class="search-page__results" aria-live="polite">
-            <div class="empty-state search-page__initial">
-              <strong>Busque jogos e jogadores</strong>
-              
-            </div>
           </section>
         </div>
       </main>
@@ -2269,7 +2265,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     });
   };
   const renderInitial = () => {
-    results.innerHTML = '<div class="empty-state search-page__initial"><strong>Busque jogos e jogadores</strong></div>';
+    results.innerHTML = '';
   };
   const renderLoading = () => {
     results.innerHTML = '<div class="search-page__skeleton" aria-label="Carregando resultados">' +
