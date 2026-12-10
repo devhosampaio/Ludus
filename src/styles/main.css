@@ -5539,6 +5539,37 @@ buttonbutton.profile-page__favorite-slot {
   border-bottom: 0;
 }
 
+.profile-page__list-card[role="button"] { cursor: pointer; text-align: left; }
+.profile-page__list-card[role="button"]:hover .profile-page__list-info h3,
+.profile-page__list-card[role="button"]:focus-visible .profile-page__list-info h3 { color: var(--color-accent); }
+.profile-page__list-card[role="button"]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.game-list-viewer {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 40px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.game-list-viewer__description { margin: 8px 0 0; color: var(--color-text-muted); white-space: pre-wrap; }
+.game-list-viewer__count { margin: 16px 0 8px; color: var(--color-text-muted); font-size: var(--font-size-14); }
+.game-list-viewer__games { min-height: 0; overflow-y: auto; border-top: var(--border-width) solid var(--color-border); }
+.game-list-viewer__game {
+  display: flex; align-items: center; width: 100%; gap: 12px; padding: 10px 0;
+  border: 0; border-bottom: var(--border-width) solid var(--color-border);
+  border-radius: 0; color: var(--color-text); background: transparent; text-align: left; cursor: pointer;
+}
+.game-list-viewer__game:hover, .game-list-viewer__game:focus-visible { background: var(--color-surface-hover); }
+.game-list-viewer__cover {
+  display: grid; flex: 0 0 48px; width: 48px; height: 64px; place-items: center;
+  overflow: hidden; background: var(--color-surface);
+}
+.game-list-viewer__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.game-list-viewer__cover-empty { color: var(--color-text-muted); font-size: var(--font-size-10); }
+.game-list-viewer__game-info { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.game-list-viewer__game-info strong { overflow-wrap: anywhere; }
+.game-list-viewer__game > i { color: var(--color-text-muted); }
+.game-list-viewer__empty { padding: 18px 0; color: var(--color-text-muted); }
+
 .profile-page__list-covers {
   display: grid;
   flex: 0 0 var(--space-4xl);
