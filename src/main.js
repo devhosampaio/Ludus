@@ -2777,8 +2777,10 @@ async function renderProfilePage(currentUser, username) {
     favoritesList.innerHTML = slots.length ? slots.map((item) => item.empty
       ? '<button class="profile-page__favorite-slot" type="button" data-favorite-add aria-label="Adicionar jogo favorito"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>'
       : '<article class="profile-page__favorite" data-favorite-position="' + item.position + '">' +
+          (editingFavoriteGames ? '' : '<a class="profile-page__favorite-link" href="#/jogo/' + encodeURIComponent(item.game.id) + '" aria-label="Abrir página de ' + escapeHTML(item.game.title) + '" title="' + escapeHTML(item.game.title) + '">') +
         (item.game.cover_url ? '<img src="' + escapeHTML(item.game.cover_url) + '" alt="Capa de ' + escapeHTML(item.game.title) + '" loading="lazy">' : '<span class="profile-page__favorite-empty">Sem capa</span>') +
-        (editingFavoriteGames ? '<div class="profile-page__favorite-actions"><button type="button" data-favorite-replace="' + item.position + '">Substituir</button><button type="button" data-favorite-remove="' + item.position + '">Remover</button></div>' : '') +
+        (editingFavoriteGames ? '' : '</a>') +
+          (editingFavoriteGames ? '<div class="profile-page__favorite-actions"><button type="button" data-favorite-replace="' + item.position + '">Substituir</button><button type="button" data-favorite-remove="' + item.position + '">Remover</button></div>' : '') +
         '</article>').join('')
       : '<p class="profile-page__favorites-empty">Nenhum jogo favorito destacado.</p>';
     const actions = favoritesList.parentElement.querySelector('[data-favorites-actions]');
