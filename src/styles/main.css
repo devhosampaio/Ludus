@@ -108,6 +108,7 @@
   --icon-size-xl: 28px;
 
   /* Elevação */
+  --shadow-review-menu: 0 3px 10px color-mix(in srgb, var(--color-black) 12%, transparent);
   --shadow-popover: 0 3px 8px rgba(0, 0, 0, .12);
   --shadow-drawer: 4px 0 18px rgba(0, 0, 0, .16);
 }
@@ -2359,7 +2360,7 @@ select {
   border-radius: var(--radius-lg) !important;
   background: var(--color-surface) !important;
   color: var(--color-text) !important;
-  box-shadow: var(--shadow-popover) !important;
+  box-shadow: var(--shadow-review-menu) !important;
 }
 .review-menu__panel button {
   display: flex !important;
