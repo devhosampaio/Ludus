@@ -387,7 +387,7 @@ function renderCommentsSection(reviewId, comments, likes, user) {
 function sharedSideMenuMarkup(user) {
   const fallbackName = user.email?.split('@')[0] || 'jogador';
   return `  <header class="side-menu side-menu--left">
-    <a class="topbar-brand side-menu__brand" href="#inicio" aria-label="Ludus — início"><img src="./assets/img/ludus-logo.svg" alt=""></a>
+    <a class="topbar-brand side-menu__brand" href="#inicio" aria-label="Ludus — início"><img src="./assets/img/ludus-logo.png" alt=""></a>
     <nav class="side-menu__navigation" aria-label="Navegação principal">
       <button class="side-menu__item" type="button" data-feed-mode="home" data-nav-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Página inicial</span></button>
       <button class="side-menu__item" type="button" data-open-search data-nav-route="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg><span>Buscar</span></button>
@@ -426,7 +426,7 @@ function sharedHeaderMarkup({ action = 'menu', showBrand = true, showFeedTabs = 
     <div class="container-fluid">
       <div class="row app-topbar__row">
         <div class="${showBrand ? 'col-xs-4' : 'col-xs-12'} app-topbar__left">${leftAction}</div>
-        ${showBrand ? '<div class="col-xs-4 app-topbar__center"><a class="app-topbar__brand" href="#inicio" aria-label="Ludus — início"><img src="./assets/img/ludus-logo.svg" alt="" width="64" height="36"></a></div><div class="col-xs-4 app-topbar__right"></div>' : ''}
+        ${showBrand ? '<div class="col-xs-4 app-topbar__center"><a class="app-topbar__brand" href="#inicio" aria-label="Ludus — início"><img src="./assets/img/ludus-logo.png" alt="" width="120" height="40"></a></div><div class="col-xs-4 app-topbar__right"></div>' : ''}
       </div>
     </div>
     ${feedTabs}
@@ -3444,7 +3444,7 @@ function renderAuth(mode = 'login') {
     app.innerHTML = `
       <main class="landing-page">
         <header class="landing-header">
-          <a class="landing-brand" href="#" aria-label="Ludus — página inicial">Ludus</a>
+          <a class="landing-brand" href="#" aria-label="Ludus — página inicial"><img src="./assets/img/ludus-logo.png" alt="" width="180" height="60"></a>
           <button class="landing-login" type="button" data-mode="login">Entrar</button>
         </header>
 
