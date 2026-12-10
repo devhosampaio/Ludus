@@ -7191,23 +7191,25 @@ button.profile-page__favorite-slot {
   overflow-wrap: anywhere;
   white-space: normal;
 }
-/* Keep the supplied logo proportional, preserving its transparent background. */
-.side-menu__brand img,
-.app-topbar__brand img,
-.landing-brand img {
+/* Use the supplied silhouette without the slogan or original gradient. */
+.ludus-logo-mark {
   display: block;
-  box-sizing: content-box;
+  width: 156px;
   max-width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 1;
-  object-fit: contain;
-  background: transparent;
-  border-radius: var(--radius-md);
-  padding: 0;
+  aspect-ratio: 2172 / 560;
+  background-color: #6C56D9;
+  -webkit-mask-image: url('/Ludus/assets/img/ludus-logo.png');
+  mask-image: url('/Ludus/assets/img/ludus-logo.png');
+  -webkit-mask-size: 100% auto;
+  mask-size: 100% auto;
+  -webkit-mask-position: left top;
+  mask-position: left top;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
-.side-menu__brand img { width: 156px; }
-.app-topbar__brand img { width: 120px; }
-.landing-brand img { width: clamp(140px, 20vw, 180px); }
+:root[data-theme="dark"] .ludus-logo-mark { background-color: #fff; }
+.app-topbar__brand .ludus-logo-mark { width: 120px; }
+.landing-brand .ludus-logo-mark { width: clamp(140px, 20vw, 180px); }
 /* Quiet discussion layout with clear author, text and action hierarchy. */
 .review-detail .review-comment {
   border-top: 0;
