@@ -6901,3 +6901,118 @@ buttonbutton.profile-page__favorite-slot {
     opacity: .6;
   }
 }
+
+
+/* Game list viewer: consistent header, spacing and game-row alignment */
+.game-list-viewer {
+  position: relative;
+  gap: 0;
+  padding: 28px;
+}
+
+.game-list-viewer > .composer__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50% !important;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 22px;
+  line-height: 1;
+  flex: 0 0 34px;
+}
+
+.game-list-viewer > .composer__close:hover,
+.game-list-viewer > .composer__close:focus-visible {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.game-list-viewer > h2 {
+  margin: 0;
+  padding: 2px 48px 0 0;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.game-list-viewer__description {
+  margin: 12px 0 0;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.game-list-viewer__count {
+  margin: 20px 0 10px;
+  text-align: left;
+}
+
+.game-list-viewer__games {
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+}
+
+.game-list-viewer__game {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 12px 8px;
+  text-align: left;
+}
+
+.game-list-viewer__cover {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 72px;
+  border-radius: 6px;
+}
+
+.game-list-viewer__game-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+}
+
+.game-list-viewer__game-info strong {
+  line-height: 1.4;
+  text-align: left;
+}
+
+.game-list-viewer__game > i {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 8px;
+}
+
+.game-list-viewer__empty {
+  margin: 0;
+  text-align: left;
+}
+
+@media (max-width: 767px) {
+  .game-list-viewer {
+    padding: 22px 18px;
+  }
+
+  .game-list-viewer > .composer__close {
+    top: 12px;
+    right: 12px;
+  }
+
+  .game-list-viewer__game {
+    gap: 12px;
+  }
+}
