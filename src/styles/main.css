@@ -5265,6 +5265,15 @@ html {
 }
 
 .profile-page__banner-image,
+.profile-page__avatar > span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: inherit;
+}
 .profile-page__avatar img {
   cursor: zoom-in;
 }
@@ -5284,6 +5293,15 @@ html {
   box-shadow: none;
 }
 
+.profile-page__avatar > span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: inherit;
+}
 .profile-page__avatar img {
   width: 100%;
   height: 100%;
