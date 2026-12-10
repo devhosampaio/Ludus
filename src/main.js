@@ -37,6 +37,8 @@ document.addEventListener('click', (event) => {
 });
 document.title = 'Ludus | Comunidade de jogos';
 let activeUser = null;
+let passwordRecoveryPending = false;
+let authEventVersion = 0;
 
 function showMessage(message, type = 'info') {
   const target = document.querySelector('[data-message]');
@@ -980,7 +982,6 @@ function setupAdminUsersSection(adminUser) {
 }
 
 async function renderSignedIn(user, initialFeedMode = 'home') {
-  console.debug('[Ludus] renderSignedIn:', user?.id, window.location.hash);
   // Evita reconstruir o feed quando o Supabase restaura/renova a sessão ao voltar à aba.
   // A tela já está montada e os dados permanecem visíveis, sem piscar para o estado de carregamento.
   if (activeUser?.id === user.id && app.querySelector('[data-feed-list]') &&
@@ -3371,6 +3372,68 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
 }
 
 function renderAuth(mode = 'login') {
+  if (mode === 'reset') {
+    app.innerHTML = `
+      <main class="container auth-shell auth-shell--split">
+        <div class="row">
+          <section class="col-sm-6 col-md-5 col-md-offset-1">
+            <h1>Ludus</h1>
+          </section>
+          <section class="col-sm-6 col-md-5 auth-panel panel panel-default" aria-label="Redefinir senha">
+            <div class="panel-body auth-panel__inner">
+              <div class="auth-panel__heading"><h2>Redefinir senha</h2></div>
+              <form class="auth-form" data-password-reset-form>
+                <div class="form-group">
+                  <label class="field"><span>Nova senha</span>
+                    <input class="form-control" name="password" type="password" minlength="6" autocomplete="new-password" required>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="field"><span>Confirmar nova senha</span>
+                    <input class="form-control" name="password_confirmation" type="password" minlength="6" autocomplete="new-password" required>
+                  </label>
+                </div>
+                <button class="btn btn-primary btn-block submit-button" type="submit">Salvar nova senha</button>
+                <p class="form-message alert alert-info" data-message role="status" aria-live="polite" hidden></p>
+              </form>
+            </div>
+          </section>
+        </div>
+      </main>`;
+
+    app.querySelector('[data-password-reset-form]')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form));
+      const submit = form.querySelector('[type="submit"]');
+      if (values.password !== values.password_confirmation) {
+        showMessage('As senhas não coincidem.', 'error');
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = 'Salvando…';
+      showMessage('');
+      try {
+        const { error } = await supabase.auth.updateUser({ password: values.password });
+        if (error) throw error;
+        passwordRecoveryPending = false;
+        const { data, error: userError } = await supabase.auth.getUser();
+        if (userError || !data?.user) {
+          renderAuth('login');
+          showMessage('Senha atualizada. Entre com sua nova senha.', 'success');
+          return;
+        }
+        await renderSignedIn(data.user);
+      } catch (error) {
+        showMessage(error.message || 'Não foi possível atualizar a senha.', 'error');
+        submit.disabled = false;
+        submit.textContent = 'Salvar nova senha';
+      }
+    });
+    return;
+  }
+
   const isWelcome = mode === 'welcome';
 
   if (isWelcome) {
@@ -3596,19 +3659,41 @@ if (!supabase) {
   let authReady = false;
   supabase.auth.onAuthStateChange((event, session) => {
     authReady = true;
-    console.debug('[Ludus] Evento de autenticação:', event, session?.user?.id || null);
-    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-      if (activeUser?.id === session.user.id) activeUser = session.user;
-      else renderSignedIn(session.user);
+    if (event === 'PASSWORD_RECOVERY') {
+      passwordRecoveryPending = true;
+      window.setTimeout(() => {
+        if (passwordRecoveryPending) renderAuth('reset');
+      }, 0);
+      return;
     }
-    if (event === 'SIGNED_OUT') { activeUser = null; renderAuth('welcome'); }
+    if (event === 'SIGNED_OUT') {
+      authEventVersion += 1;
+      passwordRecoveryPending = false;
+      activeUser = null;
+      renderAuth('welcome');
+      return;
+    }
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+      if (passwordRecoveryPending) return;
+      if (activeUser?.id === session.user.id) {
+        activeUser = session.user;
+        return;
+      }
+      const eventVersion = ++authEventVersion;
+      window.setTimeout(() => {
+        if (eventVersion === authEventVersion && !passwordRecoveryPending &&
+            activeUser?.id !== session.user.id) {
+          void renderSignedIn(session.user);
+        }
+      }, 0);
+    }
   });
 
   Promise.race([
     supabase.auth.getSession(),
     new Promise((_, reject) => setTimeout(() => reject(new Error('A conexão com o serviço de autenticação demorou demais. Verifique sua internet e tente novamente.')), 8000))
   ]).then(({ data: { session } }) => {
-    if (!authReady && session?.user) renderSignedIn(session.user);
+    if (!authReady && session?.user && !passwordRecoveryPending) renderSignedIn(session.user);
   }).catch((error) => {
     console.error('[Ludus] Não foi possível restaurar a sessão:', error);
     const message = document.querySelector('[data-message]');
