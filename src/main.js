@@ -35,6 +35,12 @@ document.addEventListener('click', (event) => {
   if (!toggle) return;
   applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
 });
+// Register once so menus rendered after navigation behave the same way.
+document.addEventListener('click', (event) => {
+  document.querySelectorAll('.review-menu[open]').forEach((menu) => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+}, true);
 document.title = 'Ludus | Comunidade de jogos';
 let activeUser = null;
 let passwordRecoveryPending = false;
