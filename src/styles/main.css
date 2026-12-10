@@ -259,6 +259,32 @@ img { max-width: 100%; }
 .review-page__body, .game-page__details { padding: 16px 0; }
 .game-page__hero { min-height: 160px; padding: 20px; background-position: center; background-size: cover; }
 .game-page__cover { width: 120px; max-height: 170px; object-fit: cover; }
+.game-page__identity {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-lg);
+}
+.game-page__identity > .game-page__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: 0;
+}
+.game-page__details h1 {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+.game-page__subline { margin: 0; color: var(--color-text-muted); }
+@media (max-width: 420px) {
+  .game-page__identity { grid-template-columns: 92px minmax(0, 1fr); gap: var(--space-md); }
+  .game-page__identity > .game-page__cover { width: 92px; }
+  .game-page__details h1 { font-size: var(--font-size-xl); }
+}
 .game-page__review, .review-page__review { display: flex; gap: 12px; padding: 14px 0; border-bottom: var(--border-width) solid var(--color-border); }
 .game-page__review-avatar, .game-page__review-avatar img { width: 36px; height: 36px; }
 .game-page__review-avatar img { object-fit: cover; border-radius: var(--radius-round); }
