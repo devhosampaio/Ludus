@@ -4773,15 +4773,7 @@ hr { border-color: var(--color-border); }
   font-weight: 700;
 }
 
-.side-menu--left [data-side-review]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -9px;
-  height: 1px;
-  background: var(--color-border);
-}
+.side-menu--left [data-side-review]::before { content: none; }
 
 .side-menu--left [data-side-review] svg,
 .side-menu--left [data-side-review] i,
@@ -7294,7 +7286,7 @@ button.profile-page__favorite-slot {
 .side-menu--left .side-menu__navigation > button[data-side-review] {
   margin-block: 28px 0 !important;
 }
-.side-menu--left [data-side-review]::before { top: -15px; }
+.side-menu--left [data-side-review]::before { content: none; }
 /* Cover-first collection tiles on player profiles. */
 .profile-page__lists .profile-page__lists-grid {
   display: grid;
