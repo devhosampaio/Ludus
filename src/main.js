@@ -2464,6 +2464,50 @@ function openFavoriteGamePicker(onSelect, excludedGameIds = []) {
   });
   search.focus();
 }
+function openGameListViewer(list, currentUser) {
+  app.querySelector('.game-list-viewer-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'composer-overlay game-list-viewer-overlay';
+  const games = [...(list.items || [])].sort((a, b) => (a.position || 0) - (b.position || 0));
+  const gamesMarkup = games.length
+    ? games.map((item) => {
+      const game = item.games || {};
+      const title = game.title || 'Jogo';
+      const cover = game.cover_url
+        ? '<img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(title) + '" loading="lazy">'
+        : '<span class="game-list-viewer__cover-empty">Sem capa</span>';
+      return '<button class="game-list-viewer__game" type="button" data-open-list-game="' + escapeHTML(String(game.id || '')) + '">' +
+        '<span class="game-list-viewer__cover">' + cover + '</span>' +
+        '<span class="game-list-viewer__game-info"><strong>' + escapeHTML(title) + '</strong></span>' +
+        '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>';
+    }).join('')
+    : '<p class="game-list-viewer__empty">Esta lista ainda não tem jogos.</p>';
+  overlay.innerHTML = '<section class="composer game-list-viewer" role="dialog" aria-modal="true" aria-labelledby="game-list-viewer-title">' +
+    '<button class="composer__close" type="button" aria-label="Fechar" data-close>×</button>' +
+    '<h2 id="game-list-viewer-title">' + escapeHTML(list.name || 'Lista') + '</h2>' +
+    (list.description?.trim() ? '<p class="game-list-viewer__description">' + escapeHTML(list.description.trim()) + '</p>' : '') +
+    '<p class="game-list-viewer__count">' + games.length + (games.length === 1 ? ' jogo' : ' jogos') + '</p>' +
+    '<div class="game-list-viewer__games">' + gamesMarkup + '</div></section>';
+  app.append(overlay);
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', handleKeydown);
+  };
+  const handleKeydown = (event) => { if (event.key === 'Escape') close(); };
+  overlay.querySelector('[data-close]')?.addEventListener('click', close);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+    const gameButton = event.target.closest('[data-open-list-game]');
+    if (!gameButton) return;
+    const gameId = gameButton.dataset.openListGame;
+    if (!gameId) return;
+    close();
+    navigateToGame(currentUser, gameId);
+  });
+  document.addEventListener('keydown', handleKeydown);
+  overlay.querySelector('[data-close]')?.focus();
+}
+
 function openGameListCreator(user, onCreated) {
   const existing = app.querySelector('.game-list-creator-overlay');
   existing?.remove();
@@ -2823,7 +2867,7 @@ async function renderProfilePage(currentUser, username) {
         const coverMarkup = covers.length
           ? covers.map((item) => '<img src="' + escapeHTML(item.games.cover_url) + '" alt="" loading="lazy">').join('')
           : '<span class="profile-page__list-cover-empty">Sem capas</span>';
-        return '<article class="profile-page__list-card">' +
+        return '<article class="profile-page__list-card" role="button" tabindex="0" data-open-created-list="' + escapeHTML(String(list.id)) + '">' +
           '<div class="profile-page__list-covers">' + coverMarkup + '</div>' +
           '<div class="profile-page__list-info"><h3>' + escapeHTML(list.name) + '</h3>' +
           '<span>' + list.items.length + (list.items.length === 1 ? ' jogo' : ' jogos') + '</span>' +
@@ -2846,6 +2890,18 @@ async function renderProfilePage(currentUser, username) {
           });
         });
       }
+      const openListFromCard = (card) => {
+        const list = publicLists.find((item) => String(item.id) === card.dataset.openCreatedList);
+        if (list) openGameListViewer(list, currentUser);
+      };
+      createdListsContainer.querySelectorAll('[data-open-created-list]').forEach((card) => {
+        card.addEventListener('click', () => openListFromCard(card));
+        card.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          openListFromCard(card);
+        });
+      });
       createdListsContainer.querySelector('[data-lists-view-more]')?.addEventListener('click', () => {
         showAllLists = true;
         renderCreatedLists();
