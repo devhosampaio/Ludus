@@ -5301,8 +5301,6 @@ html {
 }
 
 .profile-page__heading {
-  min-width: 0;
-  flex: 1 1 auto;
   flex: 1 1 160px;
   min-width: 0;
 }
