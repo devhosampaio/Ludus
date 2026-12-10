@@ -5026,7 +5026,7 @@ html {
 .feed-list .review-card__rating-stars .fa-star { color: #D5A64A; }
 .feed-list .review-card__rating-stars .fa-regular { color: var(--color-text-muted); }
 .feed-list .review-card__rating-value { color: var(--color-text); font-size: var(--font-size-14); font-weight: 700; }
-.feed-list .review-card__badge { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: var(--font-size-12); line-height: 1.4; }
+:is(.feed-list, .review-detail) .review-card__badge { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: var(--font-size-12); line-height: 1.4; }
 .feed-list .review-card__text-wrap { margin: var(--space-sm) 0 0 !important; padding: 0 !important; }
 .feed-list .review-card__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 0 !important; line-height: var(--line-height-normal); }
 .feed-list .review-card__text.is-expanded { display: block; overflow: visible; }
@@ -5057,32 +5057,32 @@ html {
 /* Ajustes pontuais solicitados para os cards do feed. */
 
 
-.feed-list .review-card__badge {
+:is(.feed-list, .review-detail) .review-card__badge {
   padding: 3px 10px !important;
   border: 1px solid var(--color-border);
   border-radius: 6px !important;
   font-size: 12px !important;
   line-height: 1.4;
 }
-.feed-list .review-card__badge--liked {
+:is(.feed-list, .review-detail) .review-card__badge--liked {
   color: var(--color-text);
   border-color: var(--color-border);
   background: var(--color-surface);
   font-weight: 600;
 }
 
-.feed-list .review-card__badge--completed {
+:is(.feed-list, .review-detail) .review-card__badge--completed {
   color: var(--color-status-completed-text);
   border-color: var(--color-status-completed-border);
   background: var(--color-status-completed-background);
 }
 
-.feed-list .review-card__badge--playing {
+:is(.feed-list, .review-detail) .review-card__badge--playing {
   color: var(--color-status-playing-text);
   border-color: var(--color-status-playing-border);
   background: var(--color-status-playing-background);
 }
-.feed-list .review-card__badge--abandoned {
+:is(.feed-list, .review-detail) .review-card__badge--abandoned {
   color: #D96C55;
   border-color: rgba(217, 108, 85, .38);
   background: rgba(217, 108, 85, .12);
