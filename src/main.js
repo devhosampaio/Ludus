@@ -1,5 +1,5 @@
 import { supabase } from './lib/supabase.js';
-import { signIn, signOut, signUp, resendSignupConfirmation, requestPasswordReset } from './lib/auth.js';
+import { signIn, signInWithUsername, signOut, signUp, resendSignupConfirmation, requestPasswordReset } from './lib/auth.js';
 
 const app = document.querySelector('#app');
 const THEME_STORAGE_KEY = 'ludus-theme';
@@ -3575,7 +3575,7 @@ function renderAuth(mode = 'login') {
         }
       } else {
         const identifier = values.identifier.trim();
-        const result = identifier.includes('@')
+        const result = identifier.includes('@') && !identifier.startsWith('@')
           ? await signIn({ email: identifier, password: values.password })
           : await signInWithUsername({ username: identifier.replace(/^@/, ''), password: values.password });
         renderSignedIn(result.user);
