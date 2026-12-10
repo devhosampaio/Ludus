@@ -993,7 +993,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   const fallbackName = user.email?.split('@')[0] || 'jogador';
   app.innerHTML = `
     <div class="feed-shell">
-      ${sharedSideMenuMarkup(user)}
+      ${sharedSideMenuMarkup(user)}<button class="page-back-button" type="button" data-saved-back aria-label="Voltar ao feed" title="Voltar ao feed" hidden><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main">
       ${sharedFeedHeaderMarkup()}
         <div class="feed-main__container">
@@ -1228,6 +1228,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
 
   const feedContent = app.querySelector('.feed-content');
   const savedPageHeader = app.querySelector('[data-saved-page-header]');
+  const savedBackButton = app.querySelector('[data-saved-back]');
   let activeFeedMode = 'home';
   const renderFeed = (mode = 'home') => {
     try {
@@ -1238,6 +1239,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     newcomersSection.hidden = true;
     feedContent.hidden = false;
     if (savedPageHeader) savedPageHeader.hidden = mode !== 'saved';
+    if (savedBackButton) savedBackButton.hidden = mode !== 'saved';
     feedList.classList.toggle('is-popular-feed', mode === 'popular');
 
     let visibleReviews = [...(reviews || [])];
@@ -1346,6 +1348,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     const button = event.target.closest('.feed-tabs [data-feed-mode]');
     if (button) renderFeed(button.dataset.feedMode);
   });
+  savedBackButton?.addEventListener('click', () => renderFeed('home'));
   renderFeed(initialFeedMode);
 
   // As publicações aparecem imediatamente; os dados sociais complementares chegam em segundo plano.
@@ -2980,8 +2983,7 @@ async function openProfileEditor(user, profile) {
   pageContainer.innerHTML = `
     <section class="profile-editor profile-editor--page" aria-labelledby="profile-editor-title">
       <button class="profile-editor__close" type="button" data-close aria-label="Fechar">×</button>
-      <p class="eyebrow">SUA IDENTIDADE NO LUDUS</p>
-      <h2 id="profile-editor-title">Editar perfil<span>.</span></h2>
+      <h2 id="profile-editor-title">Editar perfil</h2>
       <form class="profile-editor__form" data-profile-form>
         <label class="profile-editor__field"><span>Nome de exibição</span><input name="display_name" type="text" maxlength="60" required value="${escapeHTML(profile.display_name || '')}"></label>
         <label class="profile-editor__field"><span>Nome de usuário</span><div class="profile-editor__username"><input name="username" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9._-]+" required value="${escapeHTML(profile.username || '')}" autocomplete="username"></div><small>Utilize letras, números e caracteres especiais</small></label>
@@ -2991,7 +2993,7 @@ async function openProfileEditor(user, profile) {
           <label class="profile-editor__upload"><span>Imagem de capa</span><div class="profile-editor__preview profile-editor__preview--banner" data-banner-preview>${profile.banner_url ? '<img src="' + escapeHTML(profile.banner_url) + '" alt="">' : '<span>Prévia da capa</span>'}</div><input type="file" name="banner" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP ou GIF · até 5 MB. GIFs mantêm a animação.</small></label>
         </div>
         <p class="profile-editor__message" data-editor-message role="status"></p>
-        <div class="profile-editor__actions"><button type="button" data-cancel>Cancelar</button><button type="submit">Salvar perfil ↗</button></div>
+        <div class="profile-editor__actions"><button type="button" data-cancel>Cancelar</button><button type="submit">Salvar perfil <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></button></div>
       </form>
     </section>`;
   const editor = pageContainer.querySelector('.profile-editor');
@@ -3178,7 +3180,7 @@ async function openProfileEditor(user, profile) {
         ? 'Esse nome de usuário já está em uso. Escolha outro.'
         : 'Não foi possível salvar. Verifique sua conexão e tente novamente.';
       submit.disabled = false;
-      submit.textContent = 'Salvar perfil ↗';
+      submit.innerHTML = 'Salvar perfil <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>';
     }
   });
 }

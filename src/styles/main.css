@@ -2154,7 +2154,7 @@ select {
 .profile-editor--page .profile-editor__upload {
   min-width: 0;
   padding: var(--space-md) !important;
-  border: var(--border-width) solid var(--color-border) !important;
+  border: 0 !important;
   border-radius: var(--radius-lg) !important;
   background: var(--color-surface) !important;
 }
