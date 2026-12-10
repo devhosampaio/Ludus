@@ -5265,13 +5265,6 @@ html {
 }
 
 .profile-page__banner-image,
-.profile-page__hero--without-banner .profile-page__avatar {
-  position: relative;
-  top: auto;
-  left: auto;
-  margin: var(--space-lg) var(--page-gutter) 0;
-}
-.profile-page__hero--without-banner .profile-page__identity { margin-top: var(--space-md); }
 .profile-page__avatar img {
   cursor: zoom-in;
 }
@@ -5291,6 +5284,12 @@ html {
   box-shadow: none;
 }
 
+.profile-page__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .profile-page__hero--without-banner .profile-page__avatar {
   position: relative;
   top: auto;
@@ -5298,12 +5297,6 @@ html {
   margin: var(--space-lg) var(--page-gutter) 0;
 }
 .profile-page__hero--without-banner .profile-page__identity { margin-top: var(--space-md); }
-.profile-page__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .profile-page__identity {
   display: flex;
   flex-wrap: wrap;
