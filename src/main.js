@@ -186,7 +186,7 @@ async function setupNotifications(user) {
     }
 
     if (!rows.length) {
-      list.innerHTML = '<div class="empty-state notifications__empty"><strong>Tudo em dia</strong><span>Você não tem novas notificações.</span></div>';
+      list.innerHTML = '<div class="empty-state notifications__empty"><strong>Tudo em dia</strong></div>';
       return;
     }
 

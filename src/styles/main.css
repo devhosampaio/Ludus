@@ -6139,6 +6139,7 @@ buttonbutton.profile-page__favorite-slot {
   padding: var(--space-xl) 0 var(--space-4xl);
 }
 .notifications-page__heading {
+  padding-inline: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6427,7 +6428,8 @@ buttonbutton.profile-page__favorite-slot {
     width: calc(100% - 24px);
     padding-top: var(--space-lg);
   }
-  .notifications-page__heading { align-items: flex-start; }
+  .notifications-page__heading {
+  padding-inline: 0; align-items: flex-start; }
   .notifications-page .notifications-page__heading .notifications-page__read-all {
     min-height: 36px;
     padding: 0;
@@ -6894,7 +6896,6 @@ buttonbutton.profile-page__favorite-slot {
 /* Ajuste do gutter: os contêineres ficam neutros e cada linha aplica o recuo. */
 .search-page__initial,
 .search-page__empty { padding-inline: var(--page-gutter); }
-.notifications-page__heading,
 .settings-page__heading,
 .settings-page__section-label,
 .profile-page__reviews-heading {
