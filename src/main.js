@@ -3583,7 +3583,7 @@ function renderAuth(mode = 'login') {
     } catch (error) {
       showMessage(error.message || 'Não foi possível concluir. Tente novamente.', 'error');
       submit.disabled = false;
-      submit.innerHTML = '<span>' + (isSignup ? 'Criar minha conta' : 'Entrar') + '</span><span class="submit-button__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M3 12h12m-5-5 5 5-5 5"/></svg></span>';
+      submit.textContent = isSignup ? 'Criar minha conta' : 'Entrar';
     }
   });
 
