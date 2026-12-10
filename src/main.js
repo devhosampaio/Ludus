@@ -3468,15 +3468,12 @@ function settingsPageMarkup() {
     <section class="settings-page" aria-labelledby="settings-page-title">
       <header class="page-header settings-page__heading">
         <h1 id="settings-page-title">Configurações</h1>
-        <p>Personalize o Ludus.</p>
       </header>
-      <section class="settings-page__section" aria-labelledby="settings-appearance-title">
-        <h2 class="settings-page__section-label" id="settings-appearance-title">Aparência</h2>
+      <section class="settings-page__section">
         <div class="settings-page__rows">
           <div class="settings-page__row">
             <div class="settings-page__copy">
               <h3>Tema escuro</h3>
-              <p>Alterna entre o tema claro e o escuro.</p>
             </div>
             <button class="settings-page__theme-toggle" type="button" data-theme-toggle data-theme-switch aria-label="Tema escuro" aria-pressed="false">
               <span class="settings-page__switch-track" aria-hidden="true"><span class="settings-page__switch-thumb"></span></span>
@@ -3493,11 +3490,9 @@ function renderSettingsPage(user) {
       ${sharedSideMenuMarkup(user)}
       <button class="page-back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main settings-page__main">
-        ${sharedHeaderMarkup({ action: 'back', showBrand: false })}
         <div class="feed-main__container">${settingsPageMarkup()}</div>
       </main>
     </div>`;
-  app.querySelector('[data-header-back]')?.addEventListener('click', () => navigateToFeed(user));
   app.querySelector('[data-settings-back]')?.addEventListener('click', () => navigateToFeed(user));
   applyTheme(getCurrentTheme());
   setupSharedSideMenu(user);
