@@ -31,6 +31,14 @@ function releaseYearFromDate(value: unknown): number | null {
   return Number.isInteger(year) && year >= 1970 && year <= 2100 ? year : null;
 }
 
+// A release year is not a Unix timestamp; validate it separately from release_date.
+function normalizeReleaseYear(value: unknown): number | null {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  if (typeof value === "string" && !/^\d{4}$/.test(value.trim())) return null;
+  const year = Number(value);
+  return Number.isInteger(year) && year >= 1950 && year <= 2100 ? year : null;
+}
+
 async function fetchGameReleaseYear(gameId: number, apiKey: string): Promise<number | null> {
   const response = await fetch(
     `https://www.steamgriddb.com/api/v2/games/id/${gameId}`,
@@ -143,7 +151,7 @@ Deno.serve(async (req: Request) => {
     if (action === "save") {
       const gameId = Number(body.game?.id);
       const title = String(body.game?.name ?? "").trim().slice(0, 180);
-      let releaseYear = releaseYearFromDate(body.game?.release_year);
+      let releaseYear = normalizeReleaseYear(body.game?.release_year);
       if (!releaseYear) {
         try { releaseYear = await fetchGameReleaseYear(gameId, apiKey); }
         catch (metadataError) { console.warn("[steamgriddb] Não foi possível obter o ano ao salvar:", gameId); }
