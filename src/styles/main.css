@@ -7414,3 +7414,7 @@ button.profile-page__favorite-slot {
  .review-composer [data-change-game] { grid-column:2 / -1; justify-self:start; }
  .review-composer .composer__preferences { gap:8px; }
 }
+/* Favorite covers link to games with a visible keyboard focus. */
+.profile-page__favorite-link { display:block; width:100%; border-radius:var(--page-media-radius); text-decoration:none; cursor:pointer; }
+.profile-page__favorite-link:hover { opacity:.88; }
+.profile-page__favorite-link:focus-visible { outline:2px solid var(--color-accent); outline-offset:4px; }
