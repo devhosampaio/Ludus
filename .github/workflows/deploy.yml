@@ -27,6 +27,8 @@ name: Deploy Ludus to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,13 @@ jobs:
 
       - name: Install production dependencies
         run: npm install
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check src/bootstrap.js
+          node --check src/main.js
+          node --check src/lib/auth.js
+          node --check src/lib/supabase.js
 
       - name: Build production site
         run: npm run build
@@ -80,6 +89,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
