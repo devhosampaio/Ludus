@@ -2438,9 +2438,9 @@ select {
   box-sizing: border-box !important;
   min-width: 0 !important;
   padding: var(--space-lg) !important;
-  border: var(--border-width) solid var(--color-border) !important;
-  border-radius: var(--radius-lg) !important;
-  background: var(--color-surface) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   color: var(--color-text) !important;
 }
 .review-detail__main {
@@ -2533,6 +2533,10 @@ select {
   letter-spacing: 1px !important;
   line-height: 1.2 !important;
 }
+.review-detail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.review-detail__meta > .review-detail__rating { display: inline-flex; align-items: center; gap: var(--space-sm); }
+.review-detail__rating .review-card__rating-stars { color: inherit; }
+.review-detail__rating-value { color: var(--color-text); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); letter-spacing: normal; }
 .review-detail__status {
   color: var(--color-text-muted) !important;
   font-size: var(--font-size-sm) !important;
@@ -2560,7 +2564,7 @@ select {
   gap: var(--space-sm) !important;
   margin: 0 !important;
   padding-bottom: var(--space-md) !important;
-  border-bottom: var(--border-width) solid var(--color-border) !important;
+  border-bottom:0 !important;
   color: var(--color-text) !important;
   font-size: var(--font-size-lg) !important;
   font-weight: var(--font-weight-bold) !important;
@@ -3068,7 +3072,7 @@ select {
 
 /* Discussão da avaliação: hierarquia inspirada em conversas sociais. */
 .review-detail__discussion { display:grid !important; gap:var(--space-lg) !important; }
-.review-detail__discussion-header { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:var(--space-md) !important; padding-bottom:var(--space-md) !important; border-bottom:var(--border-width) solid var(--color-border) !important; }
+.review-detail__discussion-header { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:var(--space-md) !important; padding-bottom:var(--space-md) !important; border-bottom:0 !important; }
 .review-detail__discussion-header > div { display:grid !important; gap:var(--space-2) !important; }
 .review-detail__discussion-header h2 { margin:0 !important; color:var(--color-text) !important; font-size:var(--font-size-lg) !important; font-weight:var(--font-weight-bold) !important; }
 .review-detail__discussion-header p { margin:0 !important; color:var(--color-text-muted) !important; font-size:var(--font-size-xs) !important; }
@@ -4396,7 +4400,8 @@ hr { border-color: var(--color-border); }
 }
 .profile-edit-button,.profile-follow { min-height: 40px; padding: 0 16px !important; border-radius: 12px !important; font-size: 13px; font-weight: 700; }
 .game-page__hero { overflow: hidden; border-radius: var(--radius-xl); }
-.game-page__cover,.review-detail__cover { border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.game-page__cover { border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.review-detail__cover { border-radius: var(--radius-lg); box-shadow: none; }
 .game-page__details,.review-detail__content { padding: 20px 0; }
 .game-page__rate { border-radius: 12px; }
 

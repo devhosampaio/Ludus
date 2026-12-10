@@ -1980,14 +1980,20 @@ async function renderReviewReportPage(currentUser, reviewId) {
 async function renderReviewPage(currentUser, reviewId) {
   const requestId = (renderReviewPage.requestId || 0) + 1;
   renderReviewPage.requestId = requestId;
-  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content"><div class="profile-page__loading">Carregando avaliação…</div></div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
+  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<button class="page-back-button" type="button" data-review-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content"><div class="profile-page__loading">Carregando avaliação…</div></div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
   setupSharedSideMenu(currentUser);
+  app.querySelector('[data-review-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
   const { data: review, error } = await supabase.from('reviews')
     .select('id, user_id, game_id, rating, body, status, liked_game, created_at, profiles!reviews_user_id_fkey(username, display_name, avatar_url), games!reviews_game_id_fkey(title, cover_url, release_year, developer)')
     .eq('id', reviewId).maybeSingle();
   if (requestId !== renderReviewPage.requestId) return;
   const content = app.querySelector('.profile-page__content');
   if (error || !review) { content.innerHTML = '<div class="profile-page__empty"><h1>Não encontramos esta avaliação.</h1></div>'; return; }
+  const ownProfile = await getOwnProfile(currentUser);
+  if (requestId !== renderReviewPage.requestId) return;
+  const composerAvatar = ownProfile?.avatar_url
+    ? '<img src="' + escapeHTML(ownProfile.avatar_url) + '" alt="">'
+    : profilePlaceholderMarkup();
   const game = review.games || {}, profile = review.profiles || {};
   const avatar = profile.avatar_url ? '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">' : profilePlaceholderMarkup();
   const { data: comments, error: commentsError } = await fetchAllPages(() =>
@@ -2013,8 +2019,8 @@ async function renderReviewPage(currentUser, reviewId) {
   content.innerHTML = '<article class="review-detail"><div class="review-detail__main">' +
     (game.cover_url ? '<button class="review-detail__cover" type="button" data-detail-game="' + escapeHTML(review.game_id) + '"><img src="' + escapeHTML(game.cover_url) + '" alt="Capa de ' + escapeHTML(game.title || 'jogo') + '"></button>' : '') +
     '<div class="review-detail__content"><div class="review-detail__author"><span class="review-detail__avatar">' + avatar + '</span><div><strong>' + escapeHTML(profile.username || 'jogador') + '</strong><small>' + escapeHTML(profile.username || '') + ' · ' + formatDate(review.created_at) + '</small></div></div>' +
-    '<h1>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' <small>' + escapeHTML(formatGameYear(game.release_year)) + '</small>' : '') + '</h1><div class="review-detail__rating">' + '★'.repeat(review.rating) + '☆'.repeat(5-review.rating) + '</div><div class="review-detail__status">' + escapeHTML(statusLabel(review.status)) + (review.liked_game ? ' · Gostei deste jogo' : '') + '</div>' +
-    (review.body ? '<p class="review-detail__body">' + escapeHTML(review.body) + '</p>' : '') + '</div></div><section class="review-detail__discussion"><header class="review-detail__discussion-header"><div><h2>Discussão</h2><p>Converse sobre esta avaliação</p></div><span class="review-detail__discussion-count">' + commentRows.length + (commentRows.length === 1 ? ' comentário' : ' comentários') + '</span></header><div class="review-detail__comments">' + commentsMarkup + '</div><form class="review-detail__form" data-detail-comment-form><span class="review-detail__composer-avatar">' + avatar + '</span><div class="review-detail__composer-content"><textarea rows="3" maxlength="1000" placeholder="Compartilhe sua opinião…" required></textarea><div class="review-detail__composer-footer"><span>Até 1.000 caracteres</span><button type="submit"><span>Comentar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div></form></section></article>';
+    '<h1>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' <small>' + escapeHTML(formatGameYear(game.release_year)) + '</small>' : '') + '</h1><div class="review-detail__meta"><div class="review-detail__rating">' + ratingStarsMarkup(review.rating).replace('review-card__rating-value', 'review-detail__rating-value') + '</div>' + reviewBadgesMarkup(review) + '</div>' +
+    (review.body ? '<p class="review-detail__body">' + escapeHTML(review.body) + '</p>' : '') + '</div></div><section class="review-detail__discussion"><header class="review-detail__discussion-header"><div><h2>Discussão</h2></div><span class="review-detail__discussion-count">' + commentRows.length + (commentRows.length === 1 ? ' comentário' : ' comentários') + '</span></header><div class="review-detail__comments">' + commentsMarkup + '</div><form class="review-detail__form" data-detail-comment-form><span class="review-detail__composer-avatar">' + composerAvatar + '</span><div class="review-detail__composer-content"><textarea rows="3" maxlength="1000" placeholder="Compartilhe sua opinião…" required></textarea><div class="review-detail__composer-footer"><span>Até 1.000 caracteres</span><button type="submit"><span>Comentar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div></div></form></section></article>';
   content.querySelector('[data-detail-game]')?.addEventListener('click', () => navigateToGame(currentUser, review.game_id));
   content.addEventListener('submit', async (event) => {
     const form = event.target.closest('[data-detail-comment-form], [data-reply-form], [data-edit-comment-form]');
