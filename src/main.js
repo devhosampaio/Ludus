@@ -420,7 +420,7 @@ function sharedHeaderMarkup({ action = 'menu', showBrand = true, showFeedTabs = 
     <div class="container-fluid">
       <div class="row app-topbar__row">
         <div class="${showBrand ? 'col-xs-4' : 'col-xs-12'} app-topbar__left">${leftAction}</div>
-        ${showBrand ? '<div class="col-xs-4 app-topbar__center"><a class="app-topbar__brand" href="#inicio" aria-label="Ludus — início">Ludus</a></div><div class="col-xs-4 app-topbar__right"></div>' : ''}
+        ${showBrand ? '<div class="col-xs-4 app-topbar__center"><a class="app-topbar__brand" href="#inicio" aria-label="Ludus — início"><img src="./assets/img/ludus-logo.svg" alt="" width="64" height="36"></a></div><div class="col-xs-4 app-topbar__right"></div>' : ''}
       </div>
     </div>
     ${feedTabs}
