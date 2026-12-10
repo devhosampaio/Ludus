@@ -2213,10 +2213,8 @@ async function renderSearchPage(currentUser, initialQuery = '') {
       <button class="page-back-button" type="button" data-search-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main profile-main">
         <header class="search-page__header">
-          <form class="search-page__form" role="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 5 5"/></svg>
-            <input class="search-page__input" type="search" name="q" placeholder="Buscar jogos ou jogadores..." autocomplete="off" aria-label="Buscar jogos ou jogadores">
-            <button class="search-page__clear" type="button" aria-label="Limpar busca" hidden>×</button>
+          <form class="search-field" role="search" autocomplete="off">
+            <input class="search-field__input" type="text" name="q" placeholder="Buscar jogos ou jogadores..." aria-label="Buscar jogos ou jogadores" autocomplete="off" spellcheck="false">
           </form>
         </header>
         <div class="feed-main__container search-page__container">
@@ -2237,9 +2235,8 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     </div>`;
   setupSharedSideMenu(currentUser);
   app.querySelector('[data-search-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
-  const form = app.querySelector('.search-page__form');
-  const input = form?.querySelector('.search-page__input');
-  const clearButton = form?.querySelector('.search-page__clear');
+  const form = app.querySelector('.search-field');
+  const input = form?.querySelector('.search-field__input');
   const results = app.querySelector('.search-page__results');
   const tabs = app.querySelector('.search-page__tabs');
   if (!input || !results || !tabs) return;
@@ -2249,7 +2246,6 @@ async function renderSearchPage(currentUser, initialQuery = '') {
   let activeFilter = 'all';
   let lastResults = null;
 
-  const updateClearButton = () => { clearButton.hidden = !input.value; };
   const renderState = () => {
     tabs.querySelectorAll('[data-search-filter]').forEach((tab) => {
       const selected = tab.dataset.searchFilter === activeFilter;
@@ -2308,7 +2304,6 @@ async function renderSearchPage(currentUser, initialQuery = '') {
   const runSearch = async () => {
     const query = input.value.trim();
     const currentSequence = ++sequence;
-    updateClearButton();
     if (query.length < 2) { lastResults = null; renderInitial(); return; }
     renderLoading();
     const safeQuery = query.replace(/[%,()]/g, ' ').trim();
@@ -2328,18 +2323,16 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     renderResults(lastResults);
   };
   input.addEventListener('input', () => {
-    updateClearButton();
     clearTimeout(timer);
     timer = setTimeout(runSearch, 300);
   });
-  clearButton.addEventListener('click', () => {
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !input.value) return;
     input.value = '';
-    updateClearButton();
     clearTimeout(timer);
     sequence += 1;
     lastResults = null;
     renderInitial();
-    input.focus();
   });
   tabs.addEventListener('click', (event) => {
     const tab = event.target.closest('[data-search-filter]');
@@ -2364,7 +2357,6 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     }
     navigateToGame(currentUser, data.game.id);
   });
-  updateClearButton();
   if (initialQuery.trim()) runSearch();
   else { renderInitial(); input.focus(); }
 }
