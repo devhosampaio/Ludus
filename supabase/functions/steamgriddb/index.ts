@@ -24,6 +24,9 @@ function releaseYearFromDate(value: unknown): number | null {
   } else if (timestamp > 100000000000) {
     timestamp /= 1000;
   }
+  // SteamGridDB uses 0 when no release date is available. Do not turn
+  // the Unix epoch into a misleading release year of 1970.
+  if (timestamp <= 0) return null;
   const year = new Date(timestamp * 1000).getUTCFullYear();
   return Number.isInteger(year) && year >= 1970 && year <= 2100 ? year : null;
 }
