@@ -1348,6 +1348,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     const button = event.target.closest('.feed-tabs [data-feed-mode]');
     if (button) renderFeed(button.dataset.feedMode);
   });
+  renderSignedIn.renderFeed = renderFeed;
   savedBackButton?.addEventListener('click', () => renderFeed('home'));
   renderFeed(initialFeedMode);
 
@@ -2408,7 +2409,11 @@ function navigateToFeed(currentUser, mode = 'home') {
   if (window.location.hash !== '#inicio') {
     window.history.pushState({ page: 'feed' }, '', '#inicio');
   }
-  renderSignedIn(currentUser, mode);
+  if (app.querySelector('[data-feed-list]') && renderSignedIn.renderFeed) {
+    renderSignedIn.renderFeed(mode);
+  } else {
+    renderSignedIn(currentUser, mode);
+  }
   triggerPageTransition();
 }
 
