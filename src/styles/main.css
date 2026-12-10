@@ -7370,3 +7370,55 @@ button.profile-page__favorite-slot {
   }
   .profile-page__lists .profile-page__list-card { padding: 6px; }
 }
+/* Contained, responsive review composer. */
+.composer-overlay:has(.review-composer) { padding:20px; overflow:auto; }
+.composer.review-composer { box-sizing:border-box; position:relative; display:grid; gap:20px; width:min(100%,580px); max-height:calc(100dvh - 40px); overflow-y:auto; padding:24px; border:1px solid var(--color-border); border-radius:var(--radius-xl); background:var(--color-surface); color:var(--color-text); scrollbar-width:thin; }
+.review-composer [hidden] { display:none !important; }
+.review-composer > #composer-title { margin:0; padding-right:48px; font-size:24px; line-height:1.3; }
+.review-composer > .composer__close { position:absolute; top:16px; right:16px; display:grid; place-items:center; width:40px; height:40px; min-width:40px; padding:0; line-height:1; }
+.review-composer .composer__search { box-sizing:border-box; width:100%; margin:0; min-height:44px; }
+.review-composer .composer__results:empty { display:none; }
+.review-composer .composer__results { display:grid; gap:8px; max-height:280px; overflow-y:auto; }
+.review-composer .composer__hint { margin:0; padding:12px 0; color:var(--color-text-muted); font-size:14px; }
+.review-composer .composer__result { display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; padding:12px; text-align:left; white-space:normal; }
+.review-composer .composer__result-info { display:grid; gap:4px; min-width:0; }
+.review-composer .composer__result-info strong { overflow-wrap:anywhere; }
+.review-composer .composer__result-info small,.review-composer .composer__result > span:last-child { color:var(--color-text-muted); font-size:12px; }
+.review-composer .composer__selected { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:14px; padding:16px 0; border-block:1px solid var(--color-border); }
+.review-composer .composer__game-cover,.review-composer .composer__cover-empty { display:block; box-sizing:border-box; width:64px; height:92px; min-width:0; max-width:64px; object-fit:cover; border-radius:8px; }
+.review-composer .composer__cover-empty { display:grid; place-items:center; background:var(--color-surface-hover); font-size:12px; text-align:center; }
+.review-composer .composer__game-info { display:grid; gap:4px; min-width:0; }
+.review-composer .composer__game-info > strong { font-size:16px; line-height:1.4; overflow-wrap:anywhere; }
+.review-composer .composer__game-year,.review-composer .composer__average { color:var(--color-text-muted); font-size:12px; line-height:1.5; }
+.review-composer .composer__selected-caption { display:none; }
+.review-composer [data-change-game] { padding:6px 12px; min-height:36px; font-size:12px; }
+.review-composer .composer__form { display:grid; gap:14px; margin:0; }
+.review-composer .composer__rating-field { display:grid; gap:8px; }
+.review-composer .composer__rating-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:700; }
+.review-composer .composer__rating-heading output { color:var(--color-text-muted); font-size:13px; font-weight:400; }
+.review-composer .composer__stars { display:flex; flex-wrap:wrap; gap:4px; }
+.review-composer .composer__star { display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--color-border); font-size:32px; line-height:1; }
+.review-composer .composer__star.is-active { color:var(--color-rating); }
+.review-composer .composer__star:hover { background:var(--color-surface-hover); }
+.review-composer .composer__preferences { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+.review-composer .composer__preferences label { display:inline-flex; align-items:center; gap:8px; margin:0; padding:10px 12px; border:1px solid var(--color-border); border-radius:var(--radius-lg); font-size:13px; font-weight:500; cursor:pointer; }
+.review-composer .composer__preferences label:has(input:checked) { border-color:var(--color-accent); background:var(--color-surface-hover); }
+.review-composer .composer__preferences input { margin:0; width:16px; height:16px; accent-color:var(--color-accent); }
+.review-composer .composer__liked > span { display:inline-flex; align-items:center; gap:6px; }
+.review-composer .composer__liked svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; }
+.review-composer label[for="review-body"] { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; margin:0; color:var(--color-text); font-size:14px; font-weight:700; }
+.review-composer label[for="review-body"] small { color:var(--color-text-muted); font-size:12px; font-weight:400; }
+.review-composer #review-body { box-sizing:border-box; width:100%; min-height:120px; max-height:220px; margin:0; padding:12px; resize:vertical; line-height:1.6; font-size:14px; }
+.review-composer .composer__message { margin:0; color:var(--color-danger); font-size:13px; }
+.review-composer .composer__message:empty { display:none; }
+.review-composer .composer__submit { width:100%; min-height:44px; margin:4px 0 0; border:0; background:var(--color-accent); color:var(--color-background); font-weight:700; font-size:14px; }
+.review-composer .composer__submit:hover { background:var(--color-accent-active); }
+.review-composer .composer__submit:disabled { opacity:.65; cursor:wait; }
+@media(max-width:480px) {
+ .composer-overlay:has(.review-composer) { padding:12px; }
+ .composer.review-composer { padding:20px 16px; gap:16px; max-height:calc(100dvh - 24px); }
+ .review-composer > #composer-title { font-size:21px; }
+ .review-composer .composer__selected { gap:10px; }
+ .review-composer [data-change-game] { grid-column:2 / -1; justify-self:start; }
+ .review-composer .composer__preferences { gap:8px; }
+}

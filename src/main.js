@@ -3217,20 +3217,20 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
   overlay.innerHTML = `
     <section class="composer review-composer" role="dialog" aria-modal="true" aria-labelledby="composer-title">
       <button class="composer__close" type="button" aria-label="Fechar" data-close>×</button>
-      <h2 id="composer-title">${existingReview ? 'Editar avaliação' : 'Registrar um jogo'}<span>.</span></h2>
+      <h2 id="composer-title">${existingReview ? 'Editar avaliação' : 'Registrar um jogo'}</h2>
       <input class="composer__search" id="game-search" type="search" aria-label="Buscar jogo" placeholder="Buscar pelo nome do jogo…" autocomplete="off" ${(existingReview || preselectedGame) ? 'hidden disabled' : ''}>
       <div class="composer__results" data-game-results aria-live="polite"></div>
       <div class="composer__selected" data-selected hidden></div>
       <form class="composer__form" data-review-form hidden>
         <div class="composer__field composer__rating-field">
-          <label>Sua nota</label>
+          <div class="composer__rating-heading"><span>Sua nota</span><output data-rating-output aria-live="polite">5 de 5</output></div>
           <input id="review-rating" type="hidden" name="rating" value="5" required>
           <div class="composer__stars" role="group" aria-label="Escolha uma nota de uma a cinco estrelas">
             <button type="button" class="composer__star is-active" data-rating-value="1" aria-label="1 estrela" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="2" aria-label="2 estrelas" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="3" aria-label="3 estrelas" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="4" aria-label="4 estrelas" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="5" aria-label="5 estrelas" aria-pressed="true">★</button>
           </div>
         </div>
-        <label class="composer__field"><input type="checkbox" name="completed"> Zerado</label>
-        <label class="composer__liked"><input type="checkbox" name="liked_game"> <span><svg class="ui-icon ui-icon--heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"></path></svg> Gostei deste jogo</span></label>
+        <div class="composer__preferences"><label class="composer__completed"><input type="checkbox" name="completed"> <span>Zerado</span></label>
+        <label class="composer__liked"><input type="checkbox" name="liked_game"> <span><svg class="ui-icon ui-icon--heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"></path></svg> Gostei deste jogo</span></label></div>
         <label class="composer__field" for="review-body">O que achou? <small>Opcional · até 5.000 caracteres</small></label>
         <textarea id="review-body" name="body" maxlength="5000" rows="4" placeholder="Conte um pouco sobre sua experiência…"></textarea>
         <p class="composer__message" data-composer-message role="status"></p>
@@ -3249,6 +3249,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
   const renderSelectedGame = async (game, caption = 'Jogo selecionado') => {
     if (!game) return;
     selected.hidden = false;
+    search.hidden = true;
     selected.innerHTML = (game.cover_url
       ? '<img class="composer__game-cover" src="' + escapeHTML(game.cover_url) + '" alt="">'
       : '<span class="composer__cover-empty">Sem capa</span>') +
@@ -3270,13 +3271,14 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
       averageNode.innerHTML = '<strong>' + average.toFixed(1).replace('.', ',') + '</strong> / 5 <small>· ' + ratingRows.length + (ratingRows.length === 1 ? ' avaliação' : ' avaliações') + '</small>';
     }
     selected.querySelector('[data-change-game]')?.addEventListener('click', () => {
-      selectedGame = null; selected.hidden = true; form.hidden = true; search.focus();
+      selectedGame = null; selected.hidden = true; form.hidden = true; search.hidden = false; search.focus();
     });
   };
 
   const syncRatingStars = (value) => {
     const ratingInput = form.elements.rating;
     ratingInput.value = String(value);
+    form.querySelector('[data-rating-output]').textContent = String(value) + ' de 5';
     form.querySelectorAll('[data-rating-value]').forEach((star) => {
       const active = Number(star.dataset.ratingValue) <= Number(value);
       star.classList.toggle('is-active', active);
@@ -3290,7 +3292,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
     form.hidden = false;
     if (existingReview) {
       syncRatingStars(existingReview.rating);
-      form.elements.status.value = existingReview.status || 'playing';
+      form.elements.completed.checked = existingReview.status === 'completed';
       form.elements.liked_game.checked = Boolean(existingReview.liked_game);
       form.elements.body.value = existingReview.body || '';
       form.querySelector('[type="submit"]').textContent = 'Salvar alterações ↗';
@@ -3346,8 +3348,8 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
     }
     selectedGame = data.game;
     results.innerHTML = '';
-    await renderSelectedGame(selectedGame, 'Jogo selecionado');
     form.hidden = false;
+    await renderSelectedGame(selectedGame, 'Jogo selecionado');
   });
 
   form.addEventListener('submit', async (event) => {
