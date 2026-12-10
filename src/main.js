@@ -2704,11 +2704,11 @@ async function renderProfilePage(currentUser, username) {
     ? '<img src="' + escapeHTML(profile.avatar_url) + '" alt="">'
     : '<span>' + escapeHTML(displayName.trim().charAt(0).toUpperCase() || 'L') + '</span>';
   const banner = profile.banner_url
-    ? '<img class="profile-page__banner-image" src="' + escapeHTML(profile.banner_url) + '" alt="">'
-    : '<div class="profile-page__banner-empty"></div>';
+    ? '<div class="profile-page__banner"><img class="profile-page__banner-image" src="' + escapeHTML(profile.banner_url) + '" alt=""></div>'
+    : '';
 
   app.querySelector('.profile-page__content').innerHTML =
-    '<section class="profile-page__hero"><button class="page-back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="profile-page__banner">' + banner + '</div>' +
+    '<section class="profile-page__hero' + (profile.banner_url ? '' : ' profile-page__hero--without-banner') + '"><button class="page-back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>' + banner +
     '<div class="profile-page__avatar">' + avatar + '</div>' +
     '<div class="profile-page__identity"><div class="profile-page__heading"><h1>' + escapeHTML(displayName) + '</h1></div>' +
     (profile.id === currentUser.id
@@ -2865,7 +2865,7 @@ async function renderProfilePage(currentUser, username) {
         const covers = list.items.filter((item) => item.games?.cover_url).slice(0, 4);
         const coverMarkup = covers.length
           ? covers.map((item) => '<img src="' + escapeHTML(item.games.cover_url) + '" alt="" loading="lazy">').join('')
-          : '<span class="profile-page__list-cover-empty">Sem capas</span>';
+          : '<span class="profile-page__list-cover-empty">' + escapeHTML(Array.from(String(list.name || '').trim())[0]?.toLocaleUpperCase('pt-BR') || 'L') + '</span>';
         return '<article class="profile-page__list-card" role="button" tabindex="0" data-open-created-list="' + escapeHTML(String(list.id)) + '">' +
           '<div class="profile-page__list-covers">' + coverMarkup + '</div>' +
           '<div class="profile-page__list-info"><h3>' + escapeHTML(list.name) + '</h3>' +

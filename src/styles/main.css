@@ -5290,6 +5290,13 @@ html {
   object-fit: cover;
 }
 
+.profile-page__hero--without-banner .profile-page__avatar {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin: var(--space-lg) var(--page-gutter) 0;
+}
+.profile-page__hero--without-banner .profile-page__identity { margin-top: var(--space-md); }
 .profile-page__identity {
   display: flex;
   flex-wrap: wrap;
@@ -5516,7 +5523,7 @@ button.profile-page__favorite-slot {
   right: var(--space-xs);
 }
 
-buttonbutton.profile-page__favorite-slot {
+button.profile-page__favorite-slot {
   display: grid;
   width: 100%;
   aspect-ratio: 2 / 3;
@@ -5524,6 +5531,9 @@ buttonbutton.profile-page__favorite-slot {
   place-items: center;
   padding: 0;
   color: var(--color-text-muted);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--profile-poster-radius);
+  background: var(--color-surface-hover);
 }
 
 .profile-page__favorite-actions {
@@ -5625,9 +5635,11 @@ buttonbutton.profile-page__favorite-slot {
 }
 
 .profile-page__list-cover-empty {
+  background: var(--color-surface-hover);
+  font-weight: var(--font-weight-bold);
   text-align: center;
   padding: var(--space-xs);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-xl);
   line-height: var(--line-height-tight);
   display: grid;
   grid-column: 1 / -1;
@@ -6798,7 +6810,7 @@ buttonbutton.profile-page__favorite-slot {
 }
 .profile-page__list-covers img { border-radius: 0; }
 .profile-page__stats {
-  padding-bottom: 0;
+  padding-bottom: var(--space-xl);
   border-bottom: 0;
 }
 .profile-page__published-review-cover {
@@ -6882,6 +6894,12 @@ buttonbutton.profile-page__favorite-slot {
   color: var(--color-accent);
   font-size: 14px;
   font-weight: 600;
+}
+.profile-page__lists-heading-actions .profile-page__icon-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  white-space: nowrap;
 }
 .profile-page__favorites-actions .profile-page__icon-action:hover,
 .profile-page__lists-heading-actions .profile-page__icon-action:hover {
