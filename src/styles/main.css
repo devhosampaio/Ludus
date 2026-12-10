@@ -175,7 +175,8 @@ img { max-width: 100%; }
 .feed-shell { display: grid; grid-template-columns: 232px minmax(0, 760px); gap: var(--space-xl); max-width: 1120px; margin: 0 auto; padding: var(--space-xl); }
 .feed-center-column { min-width: 0; }
 .side-menu { min-width: 0; }
-.side-menu__brand { display: inline-block; margin: 0 0 20px; font-size: var(--font-size-22); font-weight: 700; }
+.side-menu__brand { display: inline-flex; align-items: center; margin: 0 0 20px; }
+.side-menu__brand img { display: block; width: 104px; height: auto; object-fit: contain; }
 .side-menu__navigation { display: flex; flex-direction: column; gap: 6px; }
 .side-menu__item { display: block; width: 100%; padding: 10px 12px; text-align: left; }
 .side-menu__item svg { width: var(--icon-size-sm); height: var(--icon-size-sm); margin-right: 8px; vertical-align: middle; }
