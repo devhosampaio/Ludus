@@ -335,6 +335,41 @@ async function fetchCommentLikeRows(commentIds) {
   };
 }
 
+async function toggleCommentLike(button, user) {
+  if (button.disabled) return;
+  const comment = button.closest('[data-comment-id]');
+  const commentId = comment?.dataset.commentId;
+  const count = button.querySelector('[data-comment-like-count]');
+  if (!commentId || !count) return;
+  const wasLiked = button.getAttribute('aria-pressed') === 'true';
+  const previousCount = Number(count.textContent || 0);
+  const paint = (liked, total) => {
+    button.setAttribute('aria-pressed', String(liked));
+    button.setAttribute('aria-label', liked ? 'Descurtir comentário' : 'Curtir comentário');
+    button.classList.toggle('is-liked', liked);
+    count.textContent = total || '';
+  };
+  const actions = button.closest('.review-comment__actions');
+  actions.querySelector('.review-comment__feedback')?.remove();
+  button.disabled = true;
+  paint(!wasLiked, Math.max(0, previousCount + (wasLiked ? -1 : 1)));
+  try {
+    const { error } = wasLiked
+      ? await supabase.from('review_comment_likes').delete().eq('comment_id', commentId).eq('user_id', user.id)
+      : await supabase.from('review_comment_likes').insert({ comment_id: commentId, user_id: user.id });
+    if (error) throw error;
+  } catch (error) {
+    paint(wasLiked, previousCount);
+    console.error('[Ludus] Falha ao curtir comentário:', error);
+    const feedback = document.createElement('span');
+    feedback.className = 'review-comment__feedback';
+    feedback.setAttribute('role', 'status');
+    feedback.textContent = 'Não foi possível atualizar a curtida. Tente novamente.';
+    actions.append(feedback);
+  } finally {
+    button.disabled = false;
+  }
+}
 function renderReviewCommentMarkup(comment, user, likes, childrenByParent, nested = false) {
   const profile = comment.profiles || {};
   const username = profile.username || 'jogador';
@@ -355,7 +390,7 @@ function renderReviewCommentMarkup(comment, user, likes, childrenByParent, neste
     '<div class="review-comment__identity"><button class="review-comment__author" type="button" data-profile-username="' + escapeHTML(username) + '">' + escapeHTML(displayName) + '</button><span class="review-comment__username">@' + escapeHTML(username) + '</span><time class="review-comment__time" datetime="' + escapeHTML(comment.created_at) + '">' + escapeHTML(formatDate(comment.created_at)) + '</time></div>' + menu + '</div>' +
     '<p class="review-comment__body">' + escapeHTML(comment.body) + '</p>' +
     '<form class="review-comment__edit-form" data-edit-comment-form hidden><textarea rows="2" maxlength="1000" required>' + escapeHTML(comment.body) + '</textarea><div class="review-comment__form-actions"><button type="submit">Salvar</button><button type="button" data-cancel-edit>Cancelar</button></div></form>' +
-    '<div class="review-comment__actions"><button type="button" class="review-comment__like' + (isLiked ? ' is-liked' : '') + '" data-like-comment aria-pressed="' + isLiked + '">' +
+    '<div class="review-comment__actions"><button type="button" class="review-comment__like' + (isLiked ? ' is-liked' : '') + '" data-like-comment aria-label="Curtir comentário" aria-pressed="' + isLiked + '">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-8.8-5.9-8.8-12.2A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4C20.8 15.1 12 21 12 21Z"></path></svg><span data-comment-like-count>' + (commentLikes.length || '') + '</span></button>' +
     '<button type="button" class="review-comment__reply" data-reply-comment><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10 4 15l5 5M4 15h9a7 7 0 0 0 7-7V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Responder</span></button></div>' +
     '<form class="review-comment__reply-form" data-reply-form data-parent-comment-id="' + comment.id + '" hidden><textarea rows="2" maxlength="1000" placeholder="Responder a ' + escapeHTML(username) + '..." required></textarea><button type="submit">Enviar resposta</button></form>' +
@@ -1570,29 +1605,9 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     }
     const commentLikeButton = event.target.closest('[data-like-comment]');
     if (commentLikeButton) {
-      if (commentLikeButton.disabled) return;
-      const comment = commentLikeButton.closest('[data-comment-id]');
-      const commentId = comment?.dataset.commentId;
-      if (!commentId) return;
-      const wasLiked = commentLikeButton.getAttribute('aria-pressed') === 'true';
-      const count = commentLikeButton.querySelector('[data-comment-like-count]');
-      commentLikeButton.disabled = true;
-      const result = wasLiked
-        ? await supabase.from('review_comment_likes').delete().eq('comment_id', commentId).eq('user_id', user.id)
-        : await supabase.from('review_comment_likes').insert({ comment_id: commentId, user_id: user.id });
-      if (result.error) {
-        console.error('[Ludus] Falha ao curtir comentário:', result.error);
-      } else {
-        const nextLiked = !wasLiked;
-        const nextCount = Math.max(0, Number(count.textContent || 0) + (nextLiked ? 1 : -1));
-        commentLikeButton.setAttribute('aria-pressed', String(nextLiked));
-        commentLikeButton.classList.toggle('is-liked', nextLiked);
-        count.textContent = nextCount || '';
-      }
-      commentLikeButton.disabled = false;
+      await toggleCommentLike(commentLikeButton, user);
       return;
-    }
-    const deleteComment = event.target.closest('[data-delete-comment]');
+    }    const deleteComment = event.target.closest('[data-delete-comment]');
     if (deleteComment) {
       const commentId = deleteComment.dataset.deleteComment;
       deleteComment.disabled = true;
@@ -2074,16 +2089,9 @@ async function renderReviewPage(currentUser, reviewId) {
     }
     const likeButton = event.target.closest('[data-like-comment]');
     if (likeButton) {
-      const commentId = likeButton.closest('[data-comment-id]')?.dataset.commentId;
-      const liked = likeButton.getAttribute('aria-pressed') === 'true';
-      const result = liked
-        ? await supabase.from('review_comment_likes').delete().eq('comment_id', commentId).eq('user_id', currentUser.id)
-        : await supabase.from('review_comment_likes').insert({ comment_id: commentId, user_id: currentUser.id });
-      if (!result.error) await renderReviewPage(currentUser, reviewId);
-      else console.error('[Ludus] Falha ao curtir comentário:', result.error);
+      await toggleCommentLike(likeButton, currentUser);
       return;
-    }
-    const actionButton = event.target.closest('[data-comment-action]');
+    }    const actionButton = event.target.closest('[data-comment-action]');
     if (!actionButton) return;
     const comment = actionButton.closest('[data-comment-id]');
     const menu = actionButton.closest('.review-comment__menu');
