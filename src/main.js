@@ -3193,12 +3193,10 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
   const overlay = document.createElement('div');
   overlay.className = 'composer-overlay';
   overlay.innerHTML = `
-    <section class="composer" role="dialog" aria-modal="true" aria-labelledby="composer-title">
+    <section class="composer review-composer" role="dialog" aria-modal="true" aria-labelledby="composer-title">
       <button class="composer__close" type="button" aria-label="Fechar" data-close>×</button>
-      <p class="eyebrow">${existingReview ? 'SUA HISTÓRIA' : 'SUA PRÓXIMA HISTÓRIA'}</p>
       <h2 id="composer-title">${existingReview ? 'Editar avaliação' : 'Registrar um jogo'}<span>.</span></h2>
-      <label class="composer__label" for="game-search" ${(existingReview || preselectedGame) ? 'hidden' : ''}>Qual jogo você jogou?</label>
-      <input class="composer__search" id="game-search" type="search" placeholder="Buscar pelo nome do jogo…" autocomplete="off" ${(existingReview || preselectedGame) ? 'hidden disabled' : ''}>
+      <input class="composer__search" id="game-search" type="search" aria-label="Buscar jogo" placeholder="Buscar pelo nome do jogo…" autocomplete="off" ${(existingReview || preselectedGame) ? 'hidden disabled' : ''}>
       <div class="composer__results" data-game-results aria-live="polite"></div>
       <div class="composer__selected" data-selected hidden></div>
       <form class="composer__form" data-review-form hidden>
