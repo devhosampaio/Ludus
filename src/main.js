@@ -2127,14 +2127,6 @@ async function renderGamePage(currentUser, gameId) {
     <div class="feed-shell">
       ${sharedSideMenuMarkup(currentUser)}
       <main class="feed-center-column feed-main profile-main">
-        <div class="app-topbar app-topbar__content">
-          <nav class="feed-navigation feed-navigation--header" aria-label="Navegação do perfil">
-            <div class="feed-tabs">
-              <span class="feed-tabs__button is-active">Seguidores</span>
-              <span class="feed-tabs__button">Seguindo</span>
-            </div>
-          </nav>
-        </div>
         <div class="feed-main__container">
           <div class="profile-page__content">
             <div class="profile-page__loading">Carregando jogo…</div>
@@ -2184,15 +2176,17 @@ async function renderGamePage(currentUser, gameId) {
 
   content.innerHTML =
     '<section class="game-page__hero"><div class="game-page__backdrop" ' + bannerStyle + '></div><div class="game-page__identity">' + cover +
-    '<div class="game-page__details"><p class="eyebrow">JOGO DO CATÁLOGO LUDUS</p><h1>' + escapeHTML(game.title) + '</h1>' +
+    '<div class="game-page__details"><h1>' + escapeHTML(game.title) + '</h1>' +
     '<p class="game-page__subline">' + [formatGameYear(game.release_year), game.developer].filter(Boolean).map(escapeHTML).join(' · ') + '</p>' +
     (genres ? '<div class="game-page__tags">' + genres + '</div>' : '') +
     (platforms ? '<div class="game-page__platforms">' + platforms + '</div>' : '') +
     '<button class="game-page__rate" type="button" data-rate-game>' + (ownReviewResult.data ? 'Editar minha avaliação' : 'Avaliar este jogo') + ' ↗</button></div></div>' +
     (game.description ? '<p class="game-page__description">' + escapeHTML(game.description) + '</p>' : '') +
     '</section>' +
-    '<section class="profile-page__reviews game-page__reviews"><div class="profile-page__section-heading"><div><p class="eyebrow">COMUNIDADE LUDUS</p><h2>Avaliações</h2></div><span>' + (reviewsResult.data || []).length.toString().padStart(2, '0') + '</span></div>' +
-    (reviewsResult.error ? '<p class="profile-page__empty">Não foi possível carregar as avaliações.</p>' : reviewCards || '<p class="profile-page__empty">Este jogo ainda não recebeu avaliações. Seja o primeiro!</p>') + '</section>';
+    (reviewsResult.error || reviewCards
+      ? '<section class="profile-page__reviews game-page__reviews" aria-label="Avaliações do jogo">' +
+        (reviewsResult.error ? '<p class="profile-page__empty">Não foi possível carregar as avaliações.</p>' : reviewCards) + '</section>'
+      : '');
 
   app.querySelector('[data-rate-game]')?.addEventListener('click', () => {
     openReviewComposer(currentUser, ownReviewResult.data || null, game);
