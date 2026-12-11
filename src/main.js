@@ -767,7 +767,7 @@ async function renderAdminPage(currentUser) {
       <aside class="admin-sidebar">
         <a class="admin-brand" href="#/admin" aria-label="Ludus — administração"><span class="ludus-logo-mark" aria-hidden="true"></span><small>Admin</small></a>
         <nav class="admin-nav" aria-label="Navegação administrativa">
-          <span class="admin-nav__label">MENU</span>${navMarkup}
+          ${navMarkup}
         </nav>
         <a class="admin-back-link" href="#inicio"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar ao Ludus</span></a>
       </aside>
@@ -789,7 +789,7 @@ async function renderAdminPage(currentUser) {
           <div class="admin-account"><span class="admin-account__avatar">${avatarMarkup}</span><span><strong>@${escapeHTML(username)}</strong><small>Administrador</small></span></div>
         </header>
         <section class="admin-content">
-          <div class="admin-page-heading"><div><h1>${current.title}</h1><p>${current.description}</p></div></div>
+          <div class="admin-page-heading"><div><h1>${current.title}</h1>${active === 'inicio' ? '' : `<p>${current.description}</p>`}</div></div>
           ${active === 'inicio' ? `
             <div class="admin-dashboard" data-admin-dashboard>
               <div class="admin-dashboard__metrics" data-admin-dashboard-metrics>
