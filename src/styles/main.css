@@ -4843,6 +4843,7 @@ hr { border-color: var(--color-border); }
   min-height: 44px !important;
   box-sizing: border-box !important;
   padding: 0 16px !important;
+  border: 1px solid transparent !important;
   border-radius: 10px !important;
   background: var(--color-accent) !important;
   color: var(--color-surface) !important;
