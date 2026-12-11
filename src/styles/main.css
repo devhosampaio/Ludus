@@ -7730,3 +7730,14 @@ button.profile-page__favorite-slot {
  .admin-layout .admin-account strong { max-width:160px; overflow-wrap:anywhere; }
 }
 @media (prefers-reduced-motion:reduce) { .admin-layout .admin-metric--loading { animation:none; } }
+/* O campo herda a moldura e o foco do controle de busca. */
+.admin-layout .admin-users__search input[type=search],
+.admin-layout .admin-users__search input[type=search]:focus { border:0 !important; border-radius:0; background:transparent !important; box-shadow:none !important; outline:0; padding:0; }
+
+/* Visão geral sem cartões: os dados ficam integrados ao fundo da página. */
+.admin-layout .admin-metric:not(.admin-metric--loading) { padding:12px 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.admin-layout .admin-metric__icon { background:transparent; }
+.admin-layout .admin-dashboard__section { padding:28px 0 0; border:0; border-top:1px solid var(--color-border); border-radius:0; background:transparent; box-shadow:none; }
+.admin-layout .admin-activity__item { border:0; }
+.admin-layout .admin-activity__icon { background:transparent; }
+.admin-layout .admin-activity { display:grid; gap:4px; }
