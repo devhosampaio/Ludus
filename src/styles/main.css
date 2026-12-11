@@ -7809,9 +7809,10 @@ button.profile-page__favorite-slot {
 .feed-shell .ludus-page .page-header {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
+  min-height: calc(var(--page-secondary-control-height, 36px) + 21px);
   gap: 12px 20px;
   width: 100%;
   margin: 0 0 24px;
