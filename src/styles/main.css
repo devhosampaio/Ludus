@@ -7976,3 +7976,18 @@ button.profile-page__favorite-slot {
       linear-gradient(180deg, rgba(12, 8, 28, .06) 25%, rgba(12, 8, 28, .35) 55%, rgba(12, 8, 28, .88) 100%);
   }
 }
+
+/* Opções selecionáveis sem a caixa nativa, mantendo foco e teclado. */
+.review-composer .composer__preferences label { position: relative; }
+.review-composer .composer__preferences input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.review-composer .composer__preferences label:has(input:checked) {
+  color: var(--color-accent); border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+.review-composer .composer__preferences label:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent); outline-offset: 3px;
+}
+.review-composer .composer__liked:has(input:checked) svg { fill: currentColor; }

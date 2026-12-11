@@ -3481,7 +3481,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
         <label class="composer__field" for="review-body">O que achou? <small>Opcional · até 5.000 caracteres</small></label>
         <textarea id="review-body" name="body" maxlength="5000" rows="4" placeholder="Conte um pouco sobre sua experiência…"></textarea>
         <p class="composer__message" data-composer-message role="status"></p>
-        <button class="composer__submit" type="submit">Publicar avaliação ↗</button>
+        <button class="composer__submit" type="submit">Publicar avaliação <i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
       </form>
     </section>`;
   app.append(overlay);
@@ -3624,7 +3624,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
         ? 'Você já publicou uma avaliação deste jogo.'
         : 'Não foi possível ' + (existingReview ? 'salvar as alterações' : 'publicar') + '. Verifique sua conexão e tente novamente.';
       submit.disabled = false;
-      submit.textContent = existingReview ? 'Salvar alterações ↗' : 'Publicar avaliação ↗';
+      submit.innerHTML = (existingReview ? 'Salvar alterações' : 'Publicar avaliação') + ' <i class="fa-solid ' + (existingReview ? 'fa-floppy-disk' : 'fa-paper-plane') + '" aria-hidden="true"></i>';
       return;
     }
     close();
