@@ -7953,3 +7953,16 @@ button.profile-page__favorite-slot {
 
 /* O primeiro item começa no mesmo eixo do conteúdo abaixo dos cabeçalhos. */
 .feed-shell .ludus-page .feed-list > .review-card:first-child { padding-top: 0; }
+
+/* Marca centralizada no banner de autenticação. */
+.auth-entry__branding {
+  top: 50%;
+  bottom: auto;
+  left: clamp(24px, 4vw, 64px);
+  right: clamp(24px, 4vw, 64px);
+  transform: translateY(-50%);
+  justify-items: center;
+  text-align: center;
+}
+.auth-entry__branding .ludus-logo-mark { background-color: #6C56D9; }
+.auth-entry__tagline { width: 100%; color: #fff; text-align: center; }
