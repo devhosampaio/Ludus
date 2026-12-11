@@ -7730,3 +7730,6 @@ button.profile-page__favorite-slot {
  .admin-layout .admin-account strong { max-width:160px; overflow-wrap:anywhere; }
 }
 @media (prefers-reduced-motion:reduce) { .admin-layout .admin-metric--loading { animation:none; } }
+/* O campo herda a moldura e o foco do controle de busca. */
+.admin-layout .admin-users__search input[type=search],
+.admin-layout .admin-users__search input[type=search]:focus { border:0 !important; border-radius:0; background:transparent !important; box-shadow:none !important; outline:0; padding:0; }
