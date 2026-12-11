@@ -718,7 +718,7 @@ function isAdminRoute() {
 
 async function renderAdminPage(currentUser) {
   const parts = window.location.hash.split('/');
-  const section = parts[2] || 'inicio';
+  const section = (parts[2] || 'inicio').split('?')[0];
   const sections = {
     inicio: { title: 'Visão geral', description: 'Resumo da comunidade e das atividades administrativas.' },
     usuarios: { title: 'Usuários', description: 'Consulte contas, acompanhe a atividade e gerencie acessos.' },
@@ -813,7 +813,7 @@ async function renderAdminPage(currentUser) {
                 <div class="admin-users__summary" data-admin-user-summary></div>
                 <div class="admin-users__list" data-admin-user-list>${loadingSkeletonMarkup('rows', 'Carregando usuários')}</div>
                 <div class="admin-users__pagination" data-admin-user-pagination></div>
-              </div>` : `
+              </div>` : active === 'denuncias' ? adminReportsMarkup() : `
               <div class="admin-empty-state"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><h2>${current.title}</h2><p>${current.description}</p><span>Esta seção ainda não está disponível.</span></div>`}
         </section>
       </main>
@@ -848,7 +848,166 @@ async function renderAdminPage(currentUser) {
 
   if (active === 'inicio') setupAdminDashboard();
   if (active === 'usuarios') setupAdminUsersSection(verifiedUser);
+  if (active === 'denuncias') setupAdminReportsSection(verifiedUser);
 }
+
+function adminReportsMarkup() {
+  return '<section class="admin-reports" data-admin-reports aria-label="Central de denúncias">' +
+    '<div class="admin-reports__stats" data-report-stats></div>' +
+    '<div class="admin-reports__toolbar"><label class="admin-reports__search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-report-search placeholder="Buscar por jogo ou usuário" aria-label="Buscar denúncias"></label>' +
+    '<label class="admin-reports__kind"><span>Conteúdo</span><select data-report-kind><option value="all">Todos</option><option value="review">Avaliações</option><option value="comment">Comentários</option></select></label>' +
+    '<button type="button" data-report-refresh aria-label="Atualizar denúncias"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button></div>' +
+    '<div class="admin-reports__workspace"><section class="admin-reports__queue" aria-label="Fila de denúncias"><p class="admin-reports__summary" data-report-summary role="status"></p>' +
+    '<div data-report-list></div><nav class="admin-users__pagination" data-report-pagination aria-label="Páginas da fila"></nav></section>' +
+    '<section class="admin-reports__detail" data-report-detail aria-label="Análise da denúncia"></section></div></section>';
+}
+
+function setupAdminReportsSection(user) {
+  const root = app.querySelector('[data-admin-reports]');
+  if (!root) return;
+  const list = root.querySelector('[data-report-list]'), detail = root.querySelector('[data-report-detail]');
+  const summary = root.querySelector('[data-report-summary]'), stats = root.querySelector('[data-report-stats]');
+  const pagination = root.querySelector('[data-report-pagination]'), search = root.querySelector('[data-report-search]');
+  const kind = root.querySelector('[data-report-kind]');
+  const labels = { open:'Pendentes', in_review:'Em análise', resolved:'Concluídas', dismissed:'Arquivadas', all:'Todas' };
+  const reasons = { spam:'Spam', harassment:'Assédio ou discurso de ódio', spoiler:'Spoiler sem aviso', inappropriate:'Conteúdo impróprio', other:'Outro motivo' };
+  const actions = { start:'Análise iniciada', take_over:'Análise assumida', dismiss:'Denúncia arquivada', resolve:'Análise concluída', remove_content:'Conteúdo ocultado', restore:'Conteúdo restaurado', reopen:'Denúncia reaberta', suspend_prepare:'Suspensão solicitada', suspension_applied:'Suspensão confirmada', suspension_failed:'Falha na suspensão' };
+  let status = 'open', page = 1, selected = new URLSearchParams(window.location.hash.split('?')[1] || '').get('id');
+  let queueSequence = 0, detailSequence = 0, timer, busy = false, current = null, draftNote = '';
+  const date = value => new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short' }).format(new Date(value));
+  const esc = value => escapeHTML(String(value ?? ''));
+  const request = async body => {
+    const { data, error } = await supabase.functions.invoke('admin-reports', { body });
+    if (error || data?.error) {
+      let payload;
+      try { payload = await error?.context?.json(); } catch {}
+      throw new Error(payload?.error || data?.error || 'Não foi possível comunicar com a moderação. Tente novamente.');
+    }
+    return data;
+  };
+  const message = (text, error = false) => {
+    const node = detail.querySelector('[data-report-feedback]');
+    if (node) { node.textContent = text; node.dataset.error = String(error); node.focus(); }
+  };
+  const showDetail = async (id, feedback = '', isError = false) => {
+    const sequence = ++detailSequence;
+    current = null;
+    detail.innerHTML = loadingSkeletonMarkup('review', 'Carregando denúncia');
+    try {
+      const data = await request({ action:'get', case_id:id });
+      if (!root.isConnected || sequence !== detailSequence) return;
+      current = data;
+      const r = data.report, closed = ['resolved','dismissed'].includes(r.status);
+      const pending = data.suspensions.find(job => job.state === 'pending');
+      const banned = data.author?.banned_until && new Date(data.author.banned_until).getTime() > Date.now();
+      const canSuspend = data.author && !data.author.is_admin && !data.author.is_self && !banned;
+      const canRemove = data.content && !data.content.moderation_hidden;
+      const otherAdmin = r.assigned_to && r.assigned_to !== user.id;
+      detail.innerHTML = '<header class="admin-reports__detail-heading"><div><span class="admin-reports__eyebrow">' + (r.source_kind === 'review' ? 'Avaliação' : 'Comentário') + ' · #' + esc(r.id.slice(0,8)) + '</span><h2>' + esc(r.game_title || 'Conteúdo denunciado') + '</h2></div>' +
+        '<span class="admin-reports__badge" data-state="' + esc(r.status) + '">' + labels[r.status] + '</span></header>' +
+        '<dl class="admin-reports__meta"><div><dt>Autor</dt><dd>@' + esc(r.target_username) + '</dd></div><div><dt>Enviada por</dt><dd>@' + esc(r.reporter_username) + '</dd></div>' +
+        '<div><dt>Recebida em</dt><dd>' + date(r.created_at) + '</dd></div><div><dt>Responsável</dt><dd>' + (r.assigned_username ? '@' + esc(r.assigned_username) : 'Ainda não atribuída') + '</dd></div></dl>' +
+        '<section class="admin-reports__evidence"><h3>Conteúdo no momento da denúncia</h3><p>' + esc(r.content_body || 'Sem texto.') + '</p>' +
+        (!data.content ? '<small>O conteúdo original foi excluído. A evidência foi preservada.</small>' : data.content.moderation_hidden ? '<small>Este conteúdo está oculto para a comunidade.</small>' : '<a href="#/review/' + encodeURIComponent(r.review_id) + '" target="_blank" rel="noopener">Abrir avaliação <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>') + '</section>' +
+        (data.content && data.content.body !== r.content_body ? '<section class="admin-reports__evidence"><h3>Conteúdo atual, editado após a denúncia</h3><p>' + esc(data.content.body) + '</p></section>' : '') +
+        '<section class="admin-reports__reason"><h3>' + esc(reasons[r.reason] || r.reason) + '</h3><p>' + esc(r.details || 'Sem detalhes adicionais.') + '</p></section>' +
+        (banned ? '<p class="admin-reports__notice">A conta do autor está suspensa até ' + date(data.author.banned_until) + '.</p>' : '') +
+        (pending ? '<div class="admin-reports__notice"><p>Há uma suspensão com resultado pendente. Verifique antes de aplicar outra decisão.</p><button type="button" data-report-reconcile="' + esc(pending.id) + '">Verificar suspensão</button></div>' : '') +
+        '<p class="admin-reports__feedback" data-report-feedback role="status" tabindex="-1" data-error="' + String(isError) + '">' + esc(feedback) + '</p>' +
+        '<form class="admin-reports__decision" data-report-decision><h3>' + (closed ? 'Decisão registrada' : 'Análise e decisão') + '</h3>' +
+        (closed ? '<p>' + esc(actions[r.resolution] || r.resolution || labels[r.status]) + '</p><p class="admin-reports__note">' + esc(r.resolution_note) + '</p>' : '') +
+        '<label>Justificativa<textarea name="note" rows="3" maxlength="2000" placeholder="Registre os fatos e a justificativa da ação.">' + esc(draftNote) + '</textarea></label>' +
+        (closed ? '<div class="admin-reports__actions"><button type="button" data-report-action="reopen">Reabrir análise</button>' +
+          (r.resolution === 'remove_content' && data.content?.moderation_hidden ? '<button type="button" data-report-action="restore">Restaurar conteúdo</button>' : '') + '</div>' :
+          '<div class="admin-reports__actions">' + (otherAdmin ? '<button type="button" data-report-action="take_over">Assumir análise</button>' : r.status === 'open' ? '<button type="button" data-report-action="start">Iniciar análise</button>' : '') + '</div>' +
+          '<label>Ação<select name="decision"><option value="dismiss">Arquivar: sem infração</option><option value="resolve">Concluir análise sem ocultar conteúdo</option>' +
+          (canRemove ? '<option value="remove_content">Ocultar conteúdo e concluir</option>' : '') +
+          (canSuspend ? '<option value="suspend">Suspender conta do autor</option>' : '') + '</select></label>' +
+          '<label data-report-duration hidden>Duração da suspensão<select name="duration_days"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="0">Permanente</option></select></label>' +
+          '<label class="admin-reports__confirm" data-report-confirm hidden><input type="checkbox" name="confirm_action"><span>Confirmo a aplicação desta ação ao conteúdo ou autor indicado.</span></label>' +
+          '<button class="admin-reports__submit" type="submit"' + (pending || otherAdmin ? ' disabled' : '') + '>Aplicar decisão</button>') +
+        '</form>' +
+        '<section class="admin-reports__history"><h3>Histórico da denúncia</h3>' +
+        (data.events.length ? '<ol>' + data.events.map(event => '<li><strong>' + esc(actions[event.action] || event.action) + '</strong><small>@' + esc(event.actor_username) + ' · ' + date(event.created_at) + '</small>' + (event.note ? '<p>' + esc(event.note) + '</p>' : '') + '</li>').join('') + '</ol>' : '<p>Nenhuma ação administrativa registrada.</p>') + '</section>';
+      if (pending) detail.querySelectorAll('[data-report-decision] button').forEach(b => b.disabled = true);
+    } catch (error) {
+      if (!root.isConnected || sequence !== detailSequence) return;
+      detail.innerHTML = '<div class="admin-reports__empty"><p>' + esc(error.message) + '</p><button type="button" data-report-retry>Tentar novamente</button></div>';
+    }
+  };
+  const loadQueue = async (keepSelection = false) => {
+    if (busy) return;
+    const sequence = ++queueSequence;
+    list.innerHTML = loadingSkeletonMarkup('rows', 'Carregando denúncias');
+    summary.textContent = ''; pagination.innerHTML = '';
+    try {
+      const data = await request({ action:'list', status, kind:kind.value, query:search.value, page });
+      if (!root.isConnected || sequence !== queueSequence) return;
+      stats.innerHTML = [...Object.keys(labels)].map(key => '<button type="button" data-report-status="' + key + '" aria-pressed="' + (status === key) + '"><span>' + labels[key] + '</span><strong>' + (key === 'all' ? Object.values(data.counts).reduce((a,b) => a + Number(b),0) : data.counts[key]) + '</strong></button>').join('');
+      summary.textContent = data.total + (data.total === 1 ? ' denúncia encontrada' : ' denúncias encontradas');
+      if (!keepSelection || !selected) selected = data.cases[0]?.id || null;
+      list.innerHTML = data.cases.length ? data.cases.map(r => '<button type="button" class="admin-reports__case" data-report-id="' + esc(r.id) + '" aria-pressed="' + (selected === r.id) + '"><span class="admin-reports__case-top"><span>' + (r.source_kind === 'review' ? 'Avaliação' : 'Comentário') + '</span><span class="admin-reports__badge" data-state="' + esc(r.status) + '">' + labels[r.status] + '</span></span><strong>' + esc(r.game_title || 'Conteúdo denunciado') + '</strong><span>@' + esc(r.target_username) + ' · ' + esc(reasons[r.reason] || r.reason) + '</span><small>' + date(r.created_at) + '</small></button>').join('') : '<div class="admin-reports__empty"><i class="fa-regular fa-circle-check" aria-hidden="true"></i><h3>Nenhuma denúncia neste filtro</h3><p>Altere os filtros para consultar outros registros.</p></div>';
+      const pages = Math.max(1,Math.ceil(data.total / data.per_page));
+      if (pages > 1) pagination.innerHTML = '<button type="button" data-report-page="-1"' + (page === 1 ? ' disabled' : '') + '>Anterior</button><span>' + page + ' de ' + pages + '</span><button type="button" data-report-page="1"' + (page >= pages ? ' disabled' : '') + '>Próxima</button>';
+      if (selected) await showDetail(selected); else { ++detailSequence; current = null; detail.innerHTML = '<div class="admin-reports__empty"><h3>Selecione uma denúncia</h3><p>O conteúdo, a análise e o histórico aparecerão aqui.</p></div>'; }
+    } catch (error) {
+      if (!root.isConnected || sequence !== queueSequence) return;
+      list.innerHTML = '<div class="admin-reports__empty"><p>' + esc(error.message) + '</p><button type="button" data-report-refresh>Tentar novamente</button></div>';
+    }
+  };
+  const runAction = async (action, jobId) => {
+    if (busy || !current) return;
+    const r = current.report;
+    draftNote = detail.querySelector('[name="note"]')?.value.trim() || '';
+    if (!['start','reconcile_suspension'].includes(action) && draftNote.length < 5) { message('Informe uma justificativa de pelo menos 5 caracteres.',true); return; }
+    if (['remove_content','suspend'].includes(action) && !detail.querySelector('[name="confirm_action"]')?.checked) { message('Confirme a aplicação da ação antes de continuar.',true); return; }
+    busy = true;
+    const days = Number(detail.querySelector('[name="duration_days"]')?.value || 7);
+    ++queueSequence; ++detailSequence;
+    root.querySelectorAll('button,input,textarea,select').forEach(e => e.disabled = true);
+    message('Aplicando decisão…');
+    let feedback, failure = false;
+    try {
+      const result = await request({ action, case_id:r.id, version:r.updated_at, note:draftNote, duration_days:days, job_id:jobId });
+      feedback = result.suspension_state === 'failed' ? 'A suspensão não foi aplicada. A tentativa foi registrada.' : action === 'suspend' ? 'Conta suspensa. Registre a conclusão da denúncia quando terminar a análise.' : 'Ação registrada com sucesso.';
+      failure = result.suspension_state === 'failed';
+      if (!failure) draftNote = '';
+    } catch (error) { feedback = error.message; failure = true; }
+    busy = false;
+    if (!root.isConnected) return;
+    root.querySelectorAll('button,input,textarea,select').forEach(e => e.disabled = false);
+    await loadQueue(true);
+    if (current) message(feedback,failure);
+  };
+  root.addEventListener('click', event => {
+    const target = event.target.closest('button');
+    if (!target || busy) return;
+    if (target.hasAttribute('data-report-status')) { status = target.dataset.reportStatus; page = 1; selected = null; draftNote = ''; loadQueue(); }
+    else if (target.hasAttribute('data-report-refresh')) loadQueue(true);
+    else if (target.hasAttribute('data-report-id')) {
+      selected = target.dataset.reportId; draftNote = '';
+      list.querySelectorAll('[data-report-id]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reportId === selected)));
+      window.history.replaceState(null,'','#/admin/denuncias?id=' + encodeURIComponent(selected));
+      showDetail(selected);
+      if (window.matchMedia('(max-width: 960px)').matches) detail.scrollIntoView({ block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    } else if (target.hasAttribute('data-report-page')) { page += Number(target.dataset.reportPage); loadQueue(); }
+    else if (target.hasAttribute('data-report-action')) runAction(target.dataset.reportAction);
+    else if (target.hasAttribute('data-report-reconcile')) runAction('reconcile_suspension',target.dataset.reportReconcile);
+    else if (target.hasAttribute('data-report-retry') && selected) showDetail(selected);
+  });
+  detail.addEventListener('submit', event => { event.preventDefault(); if (!busy) runAction(detail.querySelector('[name="decision"]')?.value); });
+  detail.addEventListener('change', event => {
+    if (event.target.name !== 'decision') return;
+    const value = event.target.value;
+    detail.querySelector('[data-report-duration]').hidden = value !== 'suspend';
+    detail.querySelector('[data-report-confirm]').hidden = !['suspend','remove_content'].includes(value);
+    detail.querySelector('[name="confirm_action"]').checked = false;
+  });
+  search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { if (!root.isConnected) return; page = 1; selected = null; loadQueue(); },300); });
+  kind.addEventListener('change', () => { page = 1; selected = null; loadQueue(); });
+  loadQueue(Boolean(selected));
+}
+
 
 async function setupAdminDashboard() {
   const metrics = app.querySelector('[data-admin-dashboard-metrics]');
