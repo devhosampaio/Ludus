@@ -7614,24 +7614,28 @@ button.profile-page__favorite-slot {
   margin: 0;
 }
 .auth-entry__recovery-hint { margin:0 0 24px; color:var(--color-text-muted); font-size:14px; line-height:1.6; }
-/* Large brand lockup belongs to the artwork side of authentication. */
+/* Marca ancorada no terço inferior, sem disputar espaço com os personagens. */
 .auth-entry__branding {
   position: absolute;
   z-index: 2;
-  top: clamp(32px, 7vh, 80px);
-  left: clamp(24px, 5vw, 72px);
-  right: 24px;
+  top: auto;
+  bottom: clamp(116px, 15vh, 160px);
+  left: clamp(32px, 4vw, 64px);
+  right: clamp(32px, 4vw, 64px);
   display: grid;
   justify-items: start;
   gap: 12px;
 }
-.auth-entry__branding .auth-entry__brand { display: block; width: min(100%, 380px); margin: 0; }
+.auth-entry__branding .auth-entry__brand { display: block; width: min(100%, clamp(240px, 28vw, 380px)); margin: 0; }
 .auth-entry__branding .ludus-logo-mark { width: 100%; background-color: #fff; }
-.auth-entry__tagline { margin: 0; color: #fff; font-size: clamp(20px, 2.2vw, 28px); font-weight: 500; line-height: 1.4; text-shadow: 0 2px 12px rgba(0,0,0,.3); }
-.auth-entry__artwork::before { content: ''; position: absolute; z-index: 1; inset: 0 0 45%; background: linear-gradient(rgba(12,8,28,.62), transparent); pointer-events: none; }
+.auth-entry__tagline { margin: 0; color: #fff; font-size: clamp(18px, 1.6vw, 23px); font-weight: 400; line-height: 1.4; text-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.auth-entry__artwork::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgba(12,8,28,.06) 25%, rgba(12,8,28,.35) 55%, rgba(12,8,28,.88) 100%); pointer-events: none; }
+.auth-entry__caption { left: clamp(32px, 4vw, 64px); right: clamp(32px, 4vw, 64px); }
 @media (max-width: 700px) {
-  .auth-entry__branding { top: 24px; left: 24px; gap: 6px; }
-  .auth-entry__branding .auth-entry__brand { width: clamp(180px, 42vw, 240px); }
+  .auth-entry__branding { top: 24px; bottom: auto; left: 24px; right: 24px; gap: 6px; }
+  .auth-entry__caption { left: 24px; right: 24px; }
+  .auth-entry__artwork::before { background: linear-gradient(90deg, rgba(12,8,28,.72), rgba(12,8,28,.15)); }
+  .auth-entry__branding .auth-entry__brand { width: clamp(160px, 38vw, 220px); }
   .auth-entry__tagline { font-size: 17px; }
 }
 /* Administração: identidade Ludus e hierarquia consistente em todas as seções. */
