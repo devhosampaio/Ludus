@@ -7584,3 +7584,31 @@ button.profile-page__favorite-slot {
 .game-list-viewer [data-list-save-message]:empty { display:none; }
 .saved-lists { padding:16px 0; border:0; }
 .saved-lists__status { padding:20px 0; color:var(--color-text-muted); }
+/* Calm form typography and a readable age confirmation. */
+.auth-entry .auth-form .field,
+.auth-entry .auth-form .field input,
+.auth-entry .auth-form .field input::placeholder,
+.auth-entry .auth-form .field small { font-weight: 400; }
+.auth-entry .auth-form .field > span { font-weight: 500; }
+.auth-entry .auth-switch__button { font-weight: 500; }
+.auth-entry .submit-button { font-weight: 600; }
+.auth-entry .auth-consents { font-size: 15px; line-height: 1.5; }
+.auth-entry .auth-consents .checkbox { margin: 0; }
+.auth-entry .auth-consents .checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.auth-entry .auth-consents .checkbox input {
+  position: static;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
