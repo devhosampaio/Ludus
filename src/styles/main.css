@@ -7575,3 +7575,12 @@ button.profile-page__favorite-slot {
   .auth-entry .auth-switch { margin-bottom: 24px; }
   .auth-entry .auth-panel__heading h2 { font-size: 24px; }
 }
+/* Saved collections reuse profile collection tiles. */
+.game-list-viewer__save-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.game-list-viewer [data-save-game-list] { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 14px; border:1px solid var(--color-border); border-radius:var(--radius-lg); background:var(--color-surface); color:var(--color-text); font-size:13px; }
+.game-list-viewer [data-save-game-list][aria-pressed="true"] { color:var(--color-accent); border-color:var(--color-accent); background:var(--color-surface-hover); }
+.game-list-viewer [data-save-game-list]:disabled { opacity:.6; cursor:wait; }
+.game-list-viewer [data-list-save-message] { margin:0; color:var(--color-danger); font-size:12px; flex-basis:100%; }
+.game-list-viewer [data-list-save-message]:empty { display:none; }
+.saved-lists { padding:16px 0; border:0; }
+.saved-lists__status { padding:20px 0; color:var(--color-text-muted); }
