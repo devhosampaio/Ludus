@@ -105,7 +105,7 @@ function relativeTime(value) {
 }
 
 function statusLabel(status) {
-  return status === 'completed' ? 'Zerado' : '';
+  return ({ completed: 'Zerado', playing: 'Jogando', abandoned: 'Abandonado' })[status] || '';
 }
 
 function ratingStarsMarkup(value) {
@@ -3476,7 +3476,9 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
             <button type="button" class="composer__star is-active" data-rating-value="1" aria-label="1 estrela" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="2" aria-label="2 estrelas" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="3" aria-label="3 estrelas" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="4" aria-label="4 estrelas" aria-pressed="false">★</button><button type="button" class="composer__star is-active" data-rating-value="5" aria-label="5 estrelas" aria-pressed="true">★</button>
           </div>
         </div>
-        <div class="composer__preferences"><label class="composer__completed"><input type="checkbox" name="completed"> <span>Zerado</span></label>
+        <div class="composer__preferences"><label class="composer__completed"><input type="checkbox" name="status" value="completed"> <span>Zerado</span></label>
+        <label class="composer__playing"><input type="checkbox" name="status" value="playing"> <span>Jogando</span></label>
+        <label class="composer__abandoned"><input type="checkbox" name="status" value="abandoned"> <span>Abandonado</span></label>
         <label class="composer__liked"><input type="checkbox" name="liked_game"> <span><svg class="ui-icon ui-icon--heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"></path></svg> Gostei deste jogo</span></label></div>
         <label class="composer__field" for="review-body">O que achou? <small>Opcional · até 5.000 caracteres</small></label>
         <textarea id="review-body" name="body" maxlength="5000" rows="4" placeholder="Conte um pouco sobre sua experiência…"></textarea>
@@ -3539,12 +3541,18 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
     form.hidden = false;
     if (existingReview) {
       syncRatingStars(existingReview.rating);
-      form.elements.completed.checked = existingReview.status === 'completed';
+      form.querySelectorAll('input[name="status"]').forEach(input => { input.checked = input.value === existingReview.status; });
       form.elements.liked_game.checked = Boolean(existingReview.liked_game);
       form.elements.body.value = existingReview.body || '';
-      form.querySelector('[type="submit"]').textContent = 'Salvar alterações ↗';
+      form.querySelector('[type="submit"]').innerHTML = 'Salvar alterações <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>';
     }
   }
+
+  form.querySelector('.composer__preferences').addEventListener('change', (event) => {
+    const selectedStatus = event.target;
+    if (selectedStatus.name !== 'status' || !selectedStatus.checked) return;
+    form.querySelectorAll('input[name="status"]').forEach(input => { if (input !== selectedStatus) input.checked = false; });
+  });
 
   form.querySelector('.composer__stars').addEventListener('click', (event) => {
     const star = event.target.closest('[data-rating-value]');
@@ -3610,7 +3618,7 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
     message.textContent = '';
     const reviewData = {
       rating: Number(values.rating),
-      status: form.elements.completed.checked ? 'completed' : null,
+      status: ['completed', 'playing', 'abandoned'].includes(values.status) ? values.status : null,
       liked_game: form.elements.liked_game.checked,
       body: String(values.body || '').trim(),
     };
