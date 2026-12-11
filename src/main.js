@@ -1029,7 +1029,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
   app.innerHTML = `
     <div class="feed-shell">
       ${sharedSideMenuMarkup(user)}<button class="page-back-button" type="button" data-saved-back aria-label="Voltar ao feed" title="Voltar ao feed" hidden><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <main class="feed-center-column feed-main">
+      <main class="feed-center-column feed-main ludus-page">
       ${sharedFeedHeaderMarkup()}
         <div class="feed-main__container">
         <aside class="feed-ad feed-ad--left" aria-label="Espaço reservado para publicidade"></aside>
@@ -1931,7 +1931,7 @@ function navigateToReviewReport(currentUser, reviewId) {
 async function renderReviewReportPage(currentUser, reviewId) {
   const requestId = (renderReviewReportPage.requestId || 0) + 1;
   renderReviewReportPage.requestId = requestId;
-  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content">${loadingSkeletonMarkup('review', 'Carregando avaliação')}</div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
+  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<main class="feed-center-column feed-main ludus-page profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content">${loadingSkeletonMarkup('review', 'Carregando avaliação')}</div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
   setupSharedSideMenu(currentUser);
   const { data: review, error } = await supabase.from('reviews')
     .select('id, user_id, body, created_at, profiles!reviews_user_id_fkey(username, display_name), games!reviews_game_id_fkey(title, cover_url, release_year)')
@@ -2003,7 +2003,7 @@ async function renderReviewReportPage(currentUser, reviewId) {
 async function renderReviewPage(currentUser, reviewId) {
   const requestId = (renderReviewPage.requestId || 0) + 1;
   renderReviewPage.requestId = requestId;
-  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<button class="page-back-button" type="button" data-review-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content">${loadingSkeletonMarkup('review', 'Carregando avaliação')}</div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
+  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<button class="page-back-button" type="button" data-review-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><main class="feed-center-column feed-main ludus-page profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content">${loadingSkeletonMarkup('review', 'Carregando avaliação')}</div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
   setupSharedSideMenu(currentUser);
   app.querySelector('[data-review-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
   const { data: review, error } = await supabase.from('reviews')
@@ -2142,7 +2142,7 @@ async function renderGamePage(currentUser, gameId) {
   app.innerHTML = `
     <div class="feed-shell">
       ${sharedSideMenuMarkup(currentUser)}
-      <main class="feed-center-column feed-main profile-main">
+      <main class="feed-center-column feed-main ludus-page profile-main">
         <div class="feed-main__container">
           <div class="profile-page__content">
             ${loadingSkeletonMarkup('game', 'Carregando jogo')}
@@ -2233,7 +2233,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     <div class="feed-shell">
       ${sharedSideMenuMarkup(currentUser)}
       <button class="page-back-button" type="button" data-search-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <main class="feed-center-column feed-main profile-main">
+      <main class="feed-center-column feed-main ludus-page profile-main">
         <header class="search-page__header">
           <form class="search-page__form" role="search">
             <input class="search-page__input" type="search" name="q" placeholder="Buscar jogos ou jogadores..." autocomplete="off" aria-label="Buscar jogos ou jogadores">
@@ -2396,7 +2396,7 @@ function renderNotificationsPage(currentUser) {
     <div class="feed-shell notifications-page">
       ${sharedSideMenuMarkup(currentUser)}
       <button class="page-back-button" type="button" data-notifications-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <main class="feed-center-column feed-main notifications-page__main">
+      <main class="feed-center-column feed-main ludus-page notifications-page__main">
         <section class="notifications-page__content">
           <div class="page-header notifications-page__heading">
             <div class="notifications-page__title-group">
@@ -2746,7 +2746,7 @@ async function renderProfilePage(currentUser, username) {
   app.innerHTML = `
     <div class="feed-shell feed-shell--profile">
       ${sharedSideMenuMarkup(currentUser)}
-      <main class="feed-center-column feed-main profile-main">
+      <main class="feed-center-column feed-main ludus-page profile-main">
         <div class="feed-main__container">
           <div class="profile-page__content profile-page__content--full">
             ${loadingSkeletonMarkup('profile', 'Carregando perfil')}
@@ -3060,7 +3060,7 @@ function renderSettingsPage(user) {
     <div class="feed-shell settings-page-shell">
       ${sharedSideMenuMarkup(user)}
       <button class="page-back-button" type="button" data-settings-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-      <main class="feed-center-column feed-main settings-page__main">
+      <main class="feed-center-column feed-main ludus-page settings-page__main">
         <div class="feed-main__container">${settingsPageMarkup()}</div>
       </main>
     </div>`;
