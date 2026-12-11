@@ -3475,6 +3475,20 @@ async function openReviewComposer(user, existingReview = null, preselectedGame =
   });
 }
 
+function authEmailFailureMessage(error, fallback) {
+  const code = error?.code || error?.error || '';
+  if (code === 'over_email_send_rate_limit' || /email rate limit exceeded/i.test(error?.message || '')) {
+    return 'O limite de envio de e-mails foi atingido. Aguarde antes de tentar novamente. Se já solicitou o cadastro, você pode usar Reenviar e-mail de confirmação mais tarde.';
+  }
+  if (code === 'over_request_rate_limit' || error?.status === 429) {
+    return 'Muitas solicitações em pouco tempo. Aguarde antes de tentar novamente.';
+  }
+  if (code === 'email_address_not_authorized') {
+    return 'Não foi possível enviar a confirmação para esse endereço. O serviço de e-mail precisa ser regularizado pela equipe do Ludus.';
+  }
+  return error?.message || fallback;
+}
+
 function renderAuth(mode = 'login') {
   if (mode === 'reset') {
     app.innerHTML = `
@@ -3560,7 +3574,7 @@ function renderAuth(mode = 'login') {
     (isSignup ? '<div class="auth-consents"><div class="checkbox"><label><input type="checkbox" name="age_confirmed" required> Tenho mais de 16 anos</label></div></div>' : ''),
     '<button class="btn btn-primary btn-block submit-button" type="submit">' + (isRecovery ? 'Enviar link de recuperação' : isSignup ? 'Criar minha conta' : 'Entrar') + '</button>',
     '<p class="form-message alert alert-info" data-message role="status" aria-live="polite" hidden></p>',
-    (isSignup ? '<button class="btn btn-link" type="button" data-resend-confirmation hidden>Reenviar e-mail de confirmação</button>' : ''),
+    (isSignup ? '<button class="btn btn-link" type="button" data-resend-confirmation>Reenviar e-mail de confirmação</button>' : ''),
     (isRecovery ? '<button class="btn btn-link text-button" type="button" data-mode="login">Voltar</button>' : ''),
     '</form>',
     '</div></section></main>'
@@ -3620,6 +3634,7 @@ function renderAuth(mode = 'login') {
               : 'Cadastro recebido. O Ludus solicitou o envio do e-mail de confirmação. Confira também as pastas de spam e promoções.',
             'success'
           );
+          submit.textContent = 'Confirmação pendente';
           if (resendButton) {
             resendButton.hidden = false;
             resendButton.disabled = true;
@@ -3638,7 +3653,7 @@ function renderAuth(mode = 'login') {
         renderSignedIn(result.user);
       }
     } catch (error) {
-      showMessage(error.message || 'Não foi possível concluir. Tente novamente.', 'error');
+      showMessage(authEmailFailureMessage(error, 'Não foi possível concluir. Tente novamente.'), 'error');
       submit.disabled = false;
       submit.textContent = isRecovery ? 'Enviar link de recuperação' : isSignup ? 'Criar minha conta' : 'Entrar';
     }
@@ -3664,13 +3679,7 @@ function renderAuth(mode = 'login') {
         resendButton.textContent = 'Reenviar e-mail de confirmação';
       }, 60000);
     } catch (error) {
-      const code = error.code || error.error || '';
-      const message = code === 'email_address_not_authorized'
-        ? 'O serviço de e-mail atual não permite enviar para esse endereço. É necessário configurar um SMTP próprio.'
-        : code === 'over_email_send_rate_limit' || error.status === 429
-          ? 'O limite de envio de e-mails foi atingido. Aguarde antes de tentar novamente.'
-          : error.message || 'Não foi possível reenviar o e-mail. Tente novamente mais tarde.';
-      showMessage(message, 'error');
+      showMessage(authEmailFailureMessage(error, 'Não foi possível reenviar o e-mail. Tente novamente mais tarde.'), 'error');
       resendButton.disabled = false;
       resendButton.textContent = 'Reenviar e-mail de confirmação';
     }
