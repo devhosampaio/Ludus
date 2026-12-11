@@ -1951,7 +1951,7 @@ async function renderReviewReportPage(currentUser, reviewId) {
     : '<span class="review-report-page__cover review-report-page__cover--empty" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>';
   content.innerHTML = '<section class="review-report-page" aria-labelledby="review-report-title">' +
     '<button type="button" class="review-report-page__back" data-report-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar à avaliação</span></button>' +
-    '<header class="review-report-page__heading"><span class="review-report-page__eyebrow">SEGURANÇA DA COMUNIDADE</span><h1 id="review-report-title">Denunciar avaliação</h1><p>Conte o que há de errado com esta publicação. Sua denúncia será analisada pela equipe do Ludus.</p></header>' +
+    '<header class="review-report-page__heading"><h1 id="review-report-title">Denunciar avaliação</h1></header>' +
     '<article class="review-report-page__context">' + cover + '<div class="review-report-page__context-copy"><strong>' + escapeHTML(game.title || 'Jogo') + (formatGameYear(game.release_year) ? ' (' + escapeHTML(formatGameYear(game.release_year)) + ')' : '') + '</strong><span>Avaliação de ' + escapeHTML(author) + '</span>' + (review.body ? '<p>' + escapeHTML(review.body.length > 180 ? review.body.slice(0, 180) + '…' : review.body) + '</p>' : '') + '</div></article>' +
     '<form id="review-report-form" class="review-report-page__form" data-review-report-form>' +
     '<fieldset><legend>Por que você está denunciando esta avaliação?</legend><p class="review-report-page__hint">Selecione o motivo que melhor descreve o problema.</p>' +
