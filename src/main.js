@@ -1270,6 +1270,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     feedList.classList.remove('feed-list--loading');
     feedList.setAttribute('aria-busy', 'false');
     activeFeedMode = mode;
+    feedList.dataset.feedMode = mode;
     const isHome = mode === 'home';
     newcomersSection.hidden = true;
     feedContent.hidden = false;
@@ -1308,6 +1309,8 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
+
+    if (mode === 'saved') { void renderSavedGameLists(feedList, user); return; }
 
     if (!visibleReviews.length) {
       if (mode === 'saved') {
@@ -1383,6 +1386,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     const button = event.target.closest('.feed-tabs [data-feed-mode]');
     if (button) renderFeed(button.dataset.feedMode);
   });
+  renderSignedIn.refreshSavedLists = () => { if (activeFeedMode === 'saved' && feedList.isConnected) void renderSavedGameLists(feedList, user); };
   renderSignedIn.renderFeed = renderFeed;
   savedBackButton?.addEventListener('click', () => renderFeed('home'));
   renderFeed(initialFeedMode);
@@ -2473,6 +2477,100 @@ function openFavoriteGamePicker(onSelect, excludedGameIds = []) {
   });
   search.focus();
 }
+function gameListCardMarkup(list) {
+        const covers = list.items.filter((item) => item.games?.cover_url).slice(0, 4);
+        const coverMarkup = covers.length
+          ? covers.map((item) => '<img src="' + escapeHTML(item.games.cover_url) + '" alt="" loading="lazy">').join('')
+          : '<span class="profile-page__list-cover-empty">' + escapeHTML(Array.from(String(list.name || '').trim())[0]?.toLocaleUpperCase('pt-BR') || 'L') + '</span>';
+        return '<article class="profile-page__list-card" role="button" tabindex="0" data-open-created-list="' + escapeHTML(String(list.id)) + '">' +
+          '<div class="profile-page__list-covers" data-cover-count="' + covers.length + '">' + coverMarkup + '</div>' +
+          '<div class="profile-page__list-info"><div class="profile-page__list-heading"><h3>' + escapeHTML(list.name) + '</h3>' + (list.is_default ? '<span class="profile-page__list-badge">Automática</span>' : '') + '</div>' +
+          '<span>' + list.items.length + (list.items.length === 1 ? ' jogo' : ' jogos') + '</span>' +
+          (list.description?.trim() ? '<p>' + escapeHTML(list.description.trim()) + '</p>' : '') +
+          '</div></article>';
+
+}
+
+async function renderSavedGameLists(container, user) {
+  const request = String(Number(container.dataset.savedListsRequest || 0) + 1);
+  container.dataset.savedListsRequest = request;
+  const current = () => container.isConnected && container.dataset.feedMode === 'saved' && container.dataset.savedListsRequest === request;
+  container.innerHTML = '<p class="saved-lists__status" role="status">Carregando listas…</p>';
+  try {
+    const { data, error } = await fetchAllPages(() => supabase.from('game_list_saves')
+      .select('list_id, created_at, game_lists(id, name, description, is_default, game_list_items(id, position, games(id, title, cover_url)))')
+      .eq('user_id', user.id).order('created_at', { ascending: false }).order('list_id'));
+    if (!current()) return;
+    if (error) throw error;
+    const lists = (data || []).filter((row) => row.game_lists).map((row) => ({
+      ...row.game_lists,
+      items: [...(row.game_lists.game_list_items || [])].sort((a, b) => (a.position || 0) - (b.position || 0))
+    }));
+    container.innerHTML = lists.length
+      ? '<section class="profile-page__lists saved-lists" aria-label="Listas salvas"><div class="profile-page__lists-grid">' + lists.map(gameListCardMarkup).join('') + '</div></section>'
+      : '<div class="empty-state"><h2>Nenhuma lista salva ainda.</h2><p>Abra uma lista e use Salvar lista para encontrá-la aqui.</p></div>';
+    const open = (event) => {
+      const card = event.target.closest('[data-open-created-list]');
+      const list = lists.find((item) => item.id === card?.dataset.openCreatedList);
+      if (list) openGameListViewer(list, user);
+    };
+    container.querySelector('.saved-lists')?.addEventListener('click', open);
+    container.querySelector('.saved-lists')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(event); }
+    });
+  } catch (error) {
+    if (!current()) return;
+    console.error('[Ludus] Falha ao carregar listas salvas:', error);
+    container.innerHTML = '<div class="empty-state"><h2>Não foi possível carregar suas listas.</h2><button type="button" data-retry-saved-lists>Tentar novamente</button></div>';
+    container.querySelector('[data-retry-saved-lists]').addEventListener('click', () => renderSavedGameLists(container, user));
+  }
+}
+
+function setupGameListSave(overlay, list, user) {
+  const button = overlay.querySelector('[data-save-game-list]');
+  const message = overlay.querySelector('[data-list-save-message]');
+  let saved = null;
+  const paint = () => {
+    button.setAttribute('aria-pressed', String(Boolean(saved)));
+    button.innerHTML = '<i class="' + (saved ? 'fa-solid' : 'fa-regular') + ' fa-bookmark" aria-hidden="true"></i><span>' + (saved ? 'Lista salva' : 'Salvar lista') + '</span>';
+  };
+  const load = async () => {
+    button.disabled = true;
+    message.textContent = '';
+    try {
+      const { data, error } = await supabase.from('game_list_saves').select('list_id').eq('user_id', user.id).eq('list_id', list.id).maybeSingle();
+      if (error) throw error;
+      saved = Boolean(data);
+      paint();
+    } catch (error) {
+      console.error('[Ludus] Falha ao verificar lista salva:', error);
+      button.textContent = 'Tentar novamente';
+      message.textContent = 'Não foi possível verificar se esta lista está salva.';
+    } finally { button.disabled = false; }
+  };
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    if (saved === null) { await load(); return; }
+    const wasSaved = saved;
+    saved = !saved;
+    paint();
+    button.disabled = true;
+    message.textContent = '';
+    try {
+      const { error } = wasSaved
+        ? await supabase.from('game_list_saves').delete().eq('user_id', user.id).eq('list_id', list.id)
+        : await supabase.from('game_list_saves').insert({ user_id: user.id, list_id: list.id });
+      if (error && !(error.code === '23505' && !wasSaved)) throw error;
+      renderSignedIn.refreshSavedLists?.();
+    } catch (error) {
+      saved = wasSaved;
+      paint();
+      console.error('[Ludus] Falha ao salvar lista:', error);
+      message.textContent = 'Não foi possível atualizar a lista. Tente novamente.';
+    } finally { button.disabled = false; }
+  });
+  void load();
+}
 function openGameListViewer(list, currentUser) {
   app.querySelector('.game-list-viewer-overlay')?.remove();
   const overlay = document.createElement('div');
@@ -2496,8 +2594,9 @@ function openGameListViewer(list, currentUser) {
     '<header class="game-list-viewer__header"><h2 id="game-list-viewer-title">' + escapeHTML(list.name || 'Lista') + '</h2>' +
     (list.description?.trim() ? '<p class="game-list-viewer__description">' + escapeHTML(list.description.trim()) + '</p>' : '') +
     '<p class="game-list-viewer__count">' + games.length + (games.length === 1 ? ' jogo' : ' jogos') + '</p>' +
-    '</header><div class="game-list-viewer__games">' + gamesMarkup + '</div></section>';
+    '<div class="game-list-viewer__save-actions"><button type="button" data-save-game-list aria-pressed="false" disabled>Carregando…</button><p data-list-save-message role="status"></p></div></header><div class="game-list-viewer__games">' + gamesMarkup + '</div></section>';
   app.append(overlay);
+  setupGameListSave(overlay, list, currentUser);
   const close = () => {
     overlay.remove();
     document.removeEventListener('keydown', handleKeydown);
@@ -2873,18 +2972,7 @@ async function renderProfilePage(currentUser, username) {
     let showAllLists = false;
     const renderCreatedLists = () => {
       const visibleLists = showAllLists ? publicLists : publicLists.slice(0, 5);
-      const cards = visibleLists.map((list) => {
-        const covers = list.items.filter((item) => item.games?.cover_url).slice(0, 4);
-        const coverMarkup = covers.length
-          ? covers.map((item) => '<img src="' + escapeHTML(item.games.cover_url) + '" alt="" loading="lazy">').join('')
-          : '<span class="profile-page__list-cover-empty">' + escapeHTML(Array.from(String(list.name || '').trim())[0]?.toLocaleUpperCase('pt-BR') || 'L') + '</span>';
-        return '<article class="profile-page__list-card" role="button" tabindex="0" data-open-created-list="' + escapeHTML(String(list.id)) + '">' +
-          '<div class="profile-page__list-covers" data-cover-count="' + covers.length + '">' + coverMarkup + '</div>' +
-          '<div class="profile-page__list-info"><div class="profile-page__list-heading"><h3>' + escapeHTML(list.name) + '</h3>' + (list.is_default ? '<span class="profile-page__list-badge">Automática</span>' : '') + '</div>' +
-          '<span>' + list.items.length + (list.items.length === 1 ? ' jogo' : ' jogos') + '</span>' +
-          (list.description?.trim() ? '<p>' + escapeHTML(list.description.trim()) + '</p>' : '') +
-          '</div></article>';
-      }).join('');
+      const cards = visibleLists.map(gameListCardMarkup).join('');
       const action = publicLists.length > 5 && !showAllLists
         ? '<div class="profile-page__lists-actions"><button type="button" data-lists-view-more>Ver mais</button></div>'
         : '';
