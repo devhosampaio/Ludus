@@ -6737,7 +6737,7 @@ button.profile-page__favorite-slot {
 :root { --page-top: var(--space-md); }
 .feed-tabs,
 .feed-page-header {
-  padding-inline: var(--page-gutter);
+  padding-inline: 0;
 }
 .search-page__header { padding-top: var(--page-top); }
 .search-page__container { padding-top: 0; }
