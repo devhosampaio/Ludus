@@ -1198,8 +1198,8 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
           <div class="newcomers-section__heading"><button type="button" data-newcomers-more hidden></button></div>
           <div class="newcomers-list" data-newcomers-list></div>
         </section>
-        <header class="page-header feed-page-header" data-saved-page-header hidden>
-          <div><h1>Listas salvas</h1></div>
+        <header class="page-header feed-page-header" data-saved-page-header>
+          <div><h1>Página inicial</h1></div>
         </header>
         <section class="feed-content" aria-label="Atividade da comunidade">
           <div class="feed-list feed-list--loading" data-feed-list>${loadingSkeletonMarkup('feed', 'Carregando avaliações')}</div>
@@ -1433,7 +1433,10 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
     const isHome = mode === 'home';
     newcomersSection.hidden = true;
     feedContent.hidden = false;
-    if (savedPageHeader) savedPageHeader.hidden = mode !== 'saved';
+    if (savedPageHeader) {
+      savedPageHeader.hidden = false;
+      savedPageHeader.querySelector('h1').textContent = mode === 'saved' ? 'Listas salvas' : 'Página inicial';
+    }
     if (savedBackButton) savedBackButton.hidden = mode !== 'saved';
     feedList.classList.toggle('is-popular-feed', mode === 'popular');
 
@@ -2393,12 +2396,13 @@ async function renderSearchPage(currentUser, initialQuery = '') {
       ${sharedSideMenuMarkup(currentUser)}
       <button class="page-back-button" type="button" data-search-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
       <main class="feed-center-column feed-main ludus-page profile-main">
-        <header class="search-page__header">
+        <header class="page-header"><div><h1>Buscar</h1></div></header>
+        <div class="search-page__header">
           <form class="search-page__form" role="search">
             <input class="search-page__input" type="search" name="q" placeholder="Buscar jogos ou jogadores..." autocomplete="off" aria-label="Buscar jogos ou jogadores">
             <button class="search-page__clear" type="button" aria-label="Limpar busca" hidden>×</button>
           </form>
-        </header>
+        </div>
         <div class="feed-main__container search-page__container">
           <div class="search-page__tabs feed-tabs" role="tablist" aria-label="Filtrar resultados">
             <button class="feed-tabs__button is-active" type="button" role="tab" aria-selected="true" data-search-filter="all">Tudo</button>
@@ -2907,6 +2911,7 @@ async function renderProfilePage(currentUser, username) {
       ${sharedSideMenuMarkup(currentUser)}
       <main class="feed-center-column feed-main ludus-page profile-main">
         <div class="feed-main__container">
+          <header class="page-header"><div><h1>Perfil</h1></div></header>
           <div class="profile-page__content profile-page__content--full">
             ${loadingSkeletonMarkup('profile', 'Carregando perfil')}
           </div>
@@ -2976,7 +2981,7 @@ async function renderProfilePage(currentUser, username) {
   app.querySelector('.profile-page__content').innerHTML =
     '<section class="profile-page__hero' + (profile.banner_url ? '' : ' profile-page__hero--without-banner') + '"><button class="page-back-button" type="button" data-profile-backtop aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>' + banner +
     '<div class="profile-page__avatar">' + avatar + '</div>' +
-    '<div class="profile-page__identity"><div class="profile-page__heading"><h1>' + escapeHTML(displayName) + '</h1></div>' +
+    '<div class="profile-page__identity"><div class="profile-page__heading"><h2>' + escapeHTML(displayName) + '</h2></div>' +
     (profile.id === currentUser.id
       ? '<button class="profile-edit-button" type="button" data-profile-edit>Editar Perfil</button>'
       : '<button class="profile-follow' + (isFollowing ? ' is-following' : '') + '" type="button" data-profile-follow>' + (isFollowing ? 'Seguindo' : 'Seguir') + '</button>') +
