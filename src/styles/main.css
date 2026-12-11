@@ -5348,7 +5348,7 @@ html {
   min-width: 0;
 }
 
-.profile-page__identity h2 {
+.profile-page__identity h1 {
   margin: 0;
   color: var(--color-text);
   font-size: var(--font-size-2xl);
@@ -5904,7 +5904,7 @@ button.profile-page__favorite-slot {
     gap: var(--space-sm);
   }
 
-  .profile-page__identity h2 {
+  .profile-page__identity h1 {
     font-size: var(--font-size-xl);
   }
 
