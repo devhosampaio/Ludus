@@ -7782,3 +7782,100 @@ button.profile-page__favorite-slot {
 @media (prefers-reduced-motion:reduce) {
  .ludus-skeleton__block::after { animation:none; display:none; }
 }
+
+/* Uma única moldura define a origem do conteúdo nas telas da aplicação. */
+.feed-shell .ludus-page {
+  --content-gutter: var(--page-gutter, 12px);
+  --content-top: var(--page-top, 12px);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--content-top) var(--content-gutter) 48px !important;
+}
+.feed-shell .ludus-page > .feed-main__container,
+.feed-shell .ludus-page .profile-page__content {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.feed-shell .ludus-page .notifications-page__content,
+.feed-shell .ludus-page .settings-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.feed-shell .ludus-page .page-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  width: 100%;
+  margin: 0 0 24px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+.feed-shell .ludus-page .page-header h1 {
+  margin: 0;
+  padding: 0;
+  font-size: var(--page-title-size, 28px);
+  line-height: 1.2;
+}
+.feed-shell .ludus-page .page-header > button { align-self: center; }
+.feed-shell .ludus-page .notifications-page__list,
+.feed-shell .ludus-page .settings-page__section,
+.feed-shell .ludus-page .settings-page__section-label {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.feed-shell .ludus-page .settings-page__row,
+.feed-shell .ludus-page .review-card,
+.feed-shell .ludus-page .profile-page__published-review,
+.feed-shell .ludus-page .notifications__item-row {
+  padding-inline: 0;
+}
+.feed-shell .ludus-page .search-page__header {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.feed-shell .ludus-page .search-page__container,
+.feed-shell .ludus-page .search-page__tabs,
+.feed-shell .ludus-page .search-results-group .search-result { padding-inline: 0; }
+.feed-shell .ludus-page .empty-state { padding-inline: 0; }
+.feed-shell .ludus-page .page-header + .feed-list .empty-state,
+.feed-shell .ludus-page .notifications__empty { padding-top: 0; }
+.feed-shell .ludus-page .profile-page__identity,
+.feed-shell .ludus-page .profile-page__bio,
+.feed-shell .ludus-page .profile-page__joined,
+.feed-shell .ludus-page .profile-page__stats,
+.feed-shell .ludus-page .profile-page__favorites,
+.feed-shell .ludus-page .profile-page__lists,
+.feed-shell .ludus-page .profile-page__published-reviews,
+.feed-shell .ludus-page .profile-page__loading,
+.feed-shell .ludus-page .profile-page__empty { padding-inline: 0; }
+.feed-shell .ludus-page .profile-page__hero--without-banner .profile-page__avatar {
+  margin: 0;
+}
+.feed-shell .ludus-page .profile-page__hero:not(.profile-page__hero--without-banner) .profile-page__avatar {
+  left: 0;
+}
+.feed-shell .ludus-page .review-detail__main {
+  padding: 0 0 24px !important;
+}
+.feed-shell .ludus-page .review-detail__discussion {
+  padding: 24px 0 !important;
+}
+.feed-shell .ludus-page .game-page__hero {
+  padding: 0 0 24px;
+}
+.feed-shell .ludus-page .game-page__reviews {
+  padding-inline: 0;
+}
+@media (max-width: 767px) {
+  .feed-shell .ludus-page { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  .feed-shell .ludus-page .page-header { gap: 10px 16px; }
+}
