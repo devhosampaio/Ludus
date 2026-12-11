@@ -7966,3 +7966,13 @@ button.profile-page__favorite-slot {
 }
 .auth-entry__branding .ludus-logo-mark { background-color: #6C56D9; }
 .auth-entry__tagline { width: 100%; color: #fff; text-align: center; }
+
+/* Contraste e respiro da marca apenas na apresentação em desktop. */
+@media (min-width: 701px) {
+  .auth-entry__branding { gap: 24px; }
+  .auth-entry__artwork::before {
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(10, 7, 25, .68) 0%, rgba(10, 7, 25, .38) 34%, transparent 70%),
+      linear-gradient(180deg, rgba(12, 8, 28, .06) 25%, rgba(12, 8, 28, .35) 55%, rgba(12, 8, 28, .88) 100%);
+  }
+}
