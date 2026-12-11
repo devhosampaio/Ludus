@@ -7741,3 +7741,44 @@ button.profile-page__favorite-slot {
 .admin-layout .admin-activity__item { border:0; }
 .admin-layout .admin-activity__icon { background:transparent; }
 .admin-layout .admin-activity { display:grid; gap:4px; }
+/* Esqueletos de carregamento compartilhados: os blocos são apenas decorativos. */
+.ludus-skeleton { width:100%; min-width:0; padding-block:12px; pointer-events:none; }
+.ludus-skeleton__sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.ludus-skeleton__block { position:relative; display:block; flex-shrink:0; overflow:hidden; border-radius:7px; background:color-mix(in srgb,var(--color-text-muted) 14%,var(--color-background)); }
+.ludus-skeleton__block::after { position:absolute; inset:0; content:""; background:linear-gradient(100deg,transparent 15%,color-mix(in srgb,var(--color-text-muted) 13%,transparent) 50%,transparent 85%); transform:translateX(-100%); animation:ludus-skeleton-sweep 1.8s ease-in-out infinite; }
+.ludus-skeleton__copy { display:grid; align-content:center; gap:12px; min-width:0; width:100%; }
+.ludus-skeleton__line { width:90%; height:12px; }
+.ludus-skeleton__short { width:52%; height:10px; }
+.ludus-skeleton__title { width:66%; height:20px; margin-bottom:4px; }
+.ludus-skeleton__avatar { width:40px; height:40px; border-radius:50%; }
+.ludus-skeleton__row { display:flex; align-items:center; gap:14px; min-height:88px; padding-block:16px; }
+.ludus-skeleton__row .ludus-skeleton__title { width:38%; height:12px; margin:0; }
+.ludus-skeleton__row .ludus-skeleton__line { width:76%; height:10px; }
+.ludus-skeleton__row .ludus-skeleton__short { width:48%; height:10px; }
+.ludus-skeleton__poster-row { display:grid; grid-template-columns:112px minmax(0,1fr); gap:20px; align-items:start; }
+.ludus-skeleton__poster { width:100%; aspect-ratio:2/3; border-radius:9px; }
+.ludus-skeleton__poster-row .ludus-skeleton__copy { padding-top:8px; gap:16px; }
+.ludus-skeleton__section { margin-top:36px; padding-top:20px; }
+.ludus-skeleton__section > .ludus-skeleton__title { width:30%; height:16px; margin-bottom:16px; }
+.ludus-skeleton__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.ludus-skeleton__tile { display:grid; align-content:start; gap:12px; min-width:0; }
+.ludus-skeleton__square { width:100%; aspect-ratio:1; border-radius:10px; }
+.ludus-skeleton__profile { display:grid; gap:24px; margin-bottom:40px; }
+.ludus-skeleton__profile > .ludus-skeleton__avatar { width:88px; height:88px; }
+.ludus-skeleton__profile > .ludus-skeleton__copy { max-width:420px; }
+.ludus-skeleton__stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin-top:8px; }
+.ludus-skeleton__stats .ludus-skeleton__short { display:none; }
+.ludus-skeleton__stats .ludus-skeleton__title { width:28px; height:18px; }
+.ludus-skeleton__feed-card { padding:8px 0 28px; margin-bottom:20px; }
+.ludus-skeleton__feed-card .ludus-skeleton__poster-row { grid-template-columns:80px minmax(0,1fr); gap:18px; }
+.ludus-page-skeleton { width:min(640px,calc(100% - 40px)); margin:32px auto; }
+@keyframes ludus-skeleton-sweep { to { transform:translateX(100%); } }
+@media (max-width:540px) {
+ .ludus-skeleton__poster-row { grid-template-columns:88px minmax(0,1fr); gap:16px; }
+ .ludus-skeleton__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+ .ludus-skeleton__stats { gap:12px; }
+ .ludus-skeleton__feed-card .ludus-skeleton__poster-row { grid-template-columns:68px minmax(0,1fr); gap:14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .ludus-skeleton__block::after { animation:none; display:none; }
+}

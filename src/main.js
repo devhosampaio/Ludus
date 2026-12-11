@@ -146,7 +146,7 @@ function notificationControlMarkup() {
     '<span class="notifications__count" data-notification-count hidden>0</span></button>' +
     '<section class="notifications__panel" data-notifications-panel hidden>' +
     '<header class="notifications__header"><strong>Notificações</strong><button type="button" data-notifications-read-all>Marcar todas como lidas</button></header>' +
-    '<div class="notifications__list" data-notifications-list><p class="empty-state notifications__empty">Carregando…</p></div></section></div>';
+    '<div class="notifications__list" data-notifications-list>' + loadingSkeletonMarkup('rows', 'Carregando notificações') + '</div></section></div>';
 }
 
 async function setupNotifications(user) {
@@ -798,7 +798,7 @@ async function renderAdminPage(currentUser) {
               </div>
               <section class="admin-dashboard__section">
                 <div class="admin-dashboard__section-heading"><h2>Atividade administrativa</h2><a href="#/admin/historico">Ver histórico</a></div>
-                <div class="admin-activity" data-admin-dashboard-activity><p class="admin-dashboard__loading">Carregando atividade…</p></div>
+                <div class="admin-activity" data-admin-dashboard-activity>${loadingSkeletonMarkup('rows', 'Carregando atividade administrativa')}</div>
               </section>
             </div>` : active === 'usuarios' ? `
               <div class="admin-users">
@@ -811,8 +811,8 @@ async function renderAdminPage(currentUser) {
                   <button type="button" data-admin-user-filter="admins">Administradores</button>
                   <button type="button" data-admin-user-filter="suspended">Suspensos</button>
                 </div>
-                <div class="admin-users__summary" data-admin-user-summary>Carregando usuários…</div>
-                <div class="admin-users__list" data-admin-user-list><div class="admin-users__loading"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Carregando usuários…</div></div>
+                <div class="admin-users__summary" data-admin-user-summary></div>
+                <div class="admin-users__list" data-admin-user-list>${loadingSkeletonMarkup('rows', 'Carregando usuários')}</div>
                 <div class="admin-users__pagination" data-admin-user-pagination></div>
               </div>` : `
               <div class="admin-empty-state"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><h2>${current.title}</h2><p>${current.description}</p><span>Esta seção ainda não está disponível.</span></div>`}
@@ -902,7 +902,8 @@ function setupAdminUsersSection(adminUser) {
 
   const load = async () => {
     const currentRequest = ++requestId;
-    list.innerHTML = '<div class="admin-users__loading"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Carregando usuários…</div>';
+    list.innerHTML = loadingSkeletonMarkup('rows', 'Carregando usuários');
+    summary.textContent = '';
     pagination.innerHTML = '';
     const { data, error } = await supabase.functions.invoke('admin-users', {
       body: { action: 'list', query: search.value.trim(), filter, page }
@@ -1043,7 +1044,7 @@ async function renderSignedIn(user, initialFeedMode = 'home') {
           <div><h1>Listas salvas</h1></div>
         </header>
         <section class="feed-content" aria-label="Atividade da comunidade">
-          <div class="feed-list feed-list--loading" data-feed-list aria-busy="true" aria-label="Carregando avaliações"><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article><article class="feed-skeleton-card" aria-hidden="true"><div class="feed-skeleton-card__cover skeleton-shimmer"></div><div class="feed-skeleton-card__body"><div class="feed-skeleton-card__author"><span class="feed-skeleton-card__avatar skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--author skeleton-shimmer"></span><span class="feed-skeleton-card__line feed-skeleton-card__line--date skeleton-shimmer"></span></div><div class="feed-skeleton-card__line feed-skeleton-card__line--title skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--meta skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text skeleton-shimmer"></div><div class="feed-skeleton-card__line feed-skeleton-card__line--text-short skeleton-shimmer"></div><div class="feed-skeleton-card__actions"><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span><span class="skeleton-shimmer"></span></div></div></article></div>
+          <div class="feed-list feed-list--loading" data-feed-list>${loadingSkeletonMarkup('feed', 'Carregando avaliações')}</div>
         </section>
         </div>
       </main>
@@ -1931,7 +1932,7 @@ function navigateToReviewReport(currentUser, reviewId) {
 async function renderReviewReportPage(currentUser, reviewId) {
   const requestId = (renderReviewReportPage.requestId || 0) + 1;
   renderReviewReportPage.requestId = requestId;
-  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content"><div class="profile-page__loading">Carregando avaliação…</div></div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
+  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content">${loadingSkeletonMarkup('review', 'Carregando avaliação')}</div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
   setupSharedSideMenu(currentUser);
   const { data: review, error } = await supabase.from('reviews')
     .select('id, user_id, body, created_at, profiles!reviews_user_id_fkey(username, display_name), games!reviews_game_id_fkey(title, cover_url, release_year)')
@@ -2003,7 +2004,7 @@ async function renderReviewReportPage(currentUser, reviewId) {
 async function renderReviewPage(currentUser, reviewId) {
   const requestId = (renderReviewPage.requestId || 0) + 1;
   renderReviewPage.requestId = requestId;
-  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<button class="page-back-button" type="button" data-review-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content"><div class="profile-page__loading">Carregando avaliação…</div></div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
+  app.innerHTML = `<div class="feed-shell">${sharedSideMenuMarkup(currentUser)}<button class="page-back-button" type="button" data-review-back aria-label="Voltar ao feed" title="Voltar ao feed"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><main class="feed-center-column feed-main profile-main">${sharedFeedHeaderMarkup()}<div class="feed-main__container"><div class="profile-page__content">${loadingSkeletonMarkup('review', 'Carregando avaliação')}</div></div></main><footer class="side-menu side-menu--right" aria-label="Coluna lateral direita"></footer></div>`;
   setupSharedSideMenu(currentUser);
   app.querySelector('[data-review-back]')?.addEventListener('click', () => navigateToFeed(currentUser));
   const { data: review, error } = await supabase.from('reviews')
@@ -2145,7 +2146,7 @@ async function renderGamePage(currentUser, gameId) {
       <main class="feed-center-column feed-main profile-main">
         <div class="feed-main__container">
           <div class="profile-page__content">
-            <div class="profile-page__loading">Carregando jogo…</div>
+            ${loadingSkeletonMarkup('game', 'Carregando jogo')}
           </div>
         </div>
       </main>
@@ -2278,9 +2279,7 @@ async function renderSearchPage(currentUser, initialQuery = '') {
     results.innerHTML = '';
   };
   const renderLoading = () => {
-    results.innerHTML = '<div class="search-page__skeleton" aria-label="Carregando resultados">' +
-      Array.from({ length: 3 }, () => '<div class="search-page__skeleton-row"><span></span><div><i></i><i></i></div></div>').join('') +
-      '</div>';
+    results.innerHTML = loadingSkeletonMarkup('rows', 'Carregando resultados');
   };
   const renderResults = (state) => {
     const { users, games, usersError, gamesError, query } = state;
@@ -2407,7 +2406,7 @@ function renderNotificationsPage(currentUser) {
             <button type="button" class="notifications-page__read-all" data-notifications-read-all>Marcar todas como lidas</button>
           </div>
           <div class="notifications notifications-page__list" data-notifications>
-            <div class="notifications__list" data-notifications-list><p class="empty-state notifications__empty">Carregando…</p></div>
+            <div class="notifications__list" data-notifications-list>${loadingSkeletonMarkup('rows', 'Carregando notificações')}</div>
           </div>
         </section>
       </main>
@@ -2495,7 +2494,7 @@ async function renderSavedGameLists(container, user) {
   const request = String(Number(container.dataset.savedListsRequest || 0) + 1);
   container.dataset.savedListsRequest = request;
   const current = () => container.isConnected && container.dataset.feedMode === 'saved' && container.dataset.savedListsRequest === request;
-  container.innerHTML = '<p class="saved-lists__status" role="status">Carregando listas…</p>';
+  container.innerHTML = loadingSkeletonMarkup('lists', 'Carregando listas salvas');
   try {
     const { data, error } = await fetchAllPages(() => supabase.from('game_list_saves')
       .select('list_id, created_at, game_lists(id, name, description, is_default, game_list_items(id, position, games(id, title, cover_url)))')
@@ -2751,7 +2750,7 @@ async function renderProfilePage(currentUser, username) {
       <main class="feed-center-column feed-main profile-main">
         <div class="feed-main__container">
           <div class="profile-page__content profile-page__content--full">
-            <div class="profile-page__loading">Carregando perfil…</div>
+            ${loadingSkeletonMarkup('profile', 'Carregando perfil')}
           </div>
         </div>
       </main>
@@ -3487,6 +3486,30 @@ function authEmailFailureMessage(error, fallback) {
     return 'Não foi possível enviar a confirmação para esse endereço. O serviço de e-mail precisa ser regularizado pela equipe do Ludus.';
   }
   return error?.message || fallback;
+}
+
+function loadingSkeletonMarkup(kind = 'rows', label = 'Carregando página') {
+  const block = (shape = 'line') => '<span class="ludus-skeleton__block ludus-skeleton__' + shape + '"></span>';
+  const lines = () => '<div class="ludus-skeleton__copy">' + block('title') + block('line') + block('short') + '</div>';
+  const row = () => '<div class="ludus-skeleton__row">' + block('avatar') + lines() + '</div>';
+  const poster = () => '<div class="ludus-skeleton__poster-row">' + block('poster') + lines() + '</div>';
+  const tiles = () => '<div class="ludus-skeleton__grid">' +
+    Array.from({ length: 3 }, () => '<div class="ludus-skeleton__tile">' + block('square') + block('line') + block('short') + '</div>').join('') + '</div>';
+  let content;
+  if (kind === 'profile') {
+    content = '<div class="ludus-skeleton__profile">' + block('avatar') + lines() +
+      '<div class="ludus-skeleton__stats">' + Array.from({ length: 4 }, () => lines()).join('') + '</div></div>' + tiles();
+  } else if (kind === 'review' || kind === 'game') {
+    content = poster() + '<div class="ludus-skeleton__section">' + block('title') + row() + row() + '</div>';
+  } else if (kind === 'lists') {
+    content = tiles();
+  } else if (kind === 'feed') {
+    content = Array.from({ length: 3 }, () => '<div class="ludus-skeleton__feed-card">' + row() + poster() + '</div>').join('');
+  } else {
+    content = Array.from({ length: 4 }, row).join('');
+  }
+  return '<div class="ludus-skeleton ludus-skeleton--' + kind + '" role="status" aria-busy="true">' +
+    '<span class="ludus-skeleton__sr">' + escapeHTML(label) + '</span><div aria-hidden="true">' + content + '</div></div>';
 }
 
 function renderAuth(mode = 'login') {
