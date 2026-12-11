@@ -7612,3 +7612,4 @@ button.profile-page__favorite-slot {
   min-height: 0;
   margin: 0;
 }
+.auth-entry__recovery-hint { margin:0 0 24px; color:var(--color-text-muted); font-size:14px; line-height:1.6; }

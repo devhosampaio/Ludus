@@ -83,9 +83,11 @@ export async function signOut() {
   if (error) throw error;
 }
 
-export async function requestPasswordReset(email) {
-  const { error } = await requireClient().auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
+export async function requestPasswordReset(identifier) {
+  const { data, error } = await requireClient().functions.invoke('username-login', {
+    body: { action: 'recover', identifier: identifier.trim() }
   });
-  if (error) throw error;
+  if (error || !data?.success) {
+    throw new Error(data?.error || 'Não foi possível solicitar a recuperação. Tente novamente.');
+  }
 }
