@@ -3541,6 +3541,7 @@ function renderAuth(mode = 'login') {
   if (mode === 'welcome') mode = 'login';
 
   const isSignup = mode === 'signup';
+  const isRecovery = mode === 'recover';
   const fields = isSignup
     ? '<label class="field"><span>Nome de usuário</span><input name="username" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9._-]+" placeholder="seu.nome" autocomplete="username" required><small>Utilize letras, números e caracteres especiais</small></label><label class="field"><span>Como podemos chamar você?</span><input name="displayName" type="text" maxlength="60" placeholder="Seu nome" autocomplete="name" required></label>'
     : '';
@@ -3549,18 +3550,20 @@ function renderAuth(mode = 'login') {
   app.innerHTML = [
     '<main class="auth-entry">',
     '<figure class="auth-entry__artwork"><img src="https://www.rockstargames.com/VI/_next/static/media/Jason_and_Lucia_Robbery_landscape.09c8a~do21h4p.jpg?akim=1&imdensity=1&imwidth=1920" alt="Arte promocional de Grand Theft Auto VI com Jason e Lucia em Vice City" fetchpriority="high"><figcaption class="auth-entry__caption"><strong>Grand Theft Auto VI</strong><span>Rockstar Games</span></figcaption></figure>',
-    '<section class="auth-panel auth-entry__panel" aria-label="' + (isSignup ? 'Criar conta' : 'Entrar no Ludus') + '"><div class="auth-panel__inner">',
+    '<section class="auth-panel auth-entry__panel" aria-label="' + (isRecovery ? 'Recuperar senha' : isSignup ? 'Criar conta' : 'Entrar no Ludus') + '"><div class="auth-panel__inner">',
     '<a class="auth-entry__brand" href="#" aria-label="Ludus — início"><span class="ludus-logo-mark" aria-hidden="true"></span></a>',
-    '<nav class="auth-switch btn-group btn-group-justified" aria-label="Acesso à conta"><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (!isSignup ? 'is-active' : '') + '" type="button" data-mode="login" ' + (!isSignup ? 'aria-current="page"' : '') + '>Entrar</button></div><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (isSignup ? 'is-active' : '') + '" type="button" data-mode="signup" ' + (isSignup ? 'aria-current="page"' : '') + '>Criar conta</button></div></nav>',
-    '<div class="auth-panel__heading"><h2>' + (isSignup ? 'Criar conta' : 'Entrar no Ludus') + '</h2></div>',
+    (isRecovery ? '' : '<nav class="auth-switch btn-group btn-group-justified" aria-label="Acesso à conta"><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (!isSignup ? 'is-active' : '') + '" type="button" data-mode="login" ' + (!isSignup ? 'aria-current="page"' : '') + '>Entrar</button></div><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (isSignup ? 'is-active' : '') + '" type="button" data-mode="signup" ' + (isSignup ? 'aria-current="page"' : '') + '>Criar conta</button></div></nav>'),
+    '<div class="auth-panel__heading"><h2>' + (isRecovery ? 'Recuperar senha' : isSignup ? 'Criar conta' : 'Entrar no Ludus') + '</h2></div>',
+    (isRecovery ? '<p class="auth-entry__recovery-hint">Informe seu usuário ou e-mail. O link será enviado ao e-mail associado à conta.</p>' : ''),
     '<form class="auth-form" id="auth-form">' + fields,
     '<div class="form-group"><label class="field"><span>' + (isSignup ? 'E-mail' : 'E-mail ou nome de usuário') + '</span><input class="form-control" name="' + (isSignup ? 'email' : 'identifier') + '" type="' + (isSignup ? 'email' : 'text') + '" placeholder="' + (isSignup ? 'voce@email.com' : 'E-mail ou usuário') + '" autocomplete="' + (isSignup ? 'email' : 'username') + '" required></label></div>',
-    '<div class="form-group"><label class="field"><span>Senha</span><div class="password-field"><input class="form-control" name="password" type="password" minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="' + passwordAutocomplete + '" required><button class="btn btn-default password-toggle" type="button" data-password-toggle aria-label="Mostrar senha" title="Mostrar senha">Mostrar</button></div></label></div>',
-    (!isSignup ? '<button class="btn btn-link text-button" type="button" data-reset>Esqueceu sua senha?</button>' : ''),
+    (isRecovery ? '' : '<div class="form-group"><label class="field"><span>Senha</span><div class="password-field"><input class="form-control" name="password" type="password" minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="' + passwordAutocomplete + '" required><button class="btn btn-default password-toggle" type="button" data-password-toggle aria-label="Mostrar senha" title="Mostrar senha">Mostrar</button></div></label></div>'),
+    (!isSignup && !isRecovery ? '<button class="btn btn-link text-button" type="button" data-reset>Esqueceu sua senha?</button>' : ''),
     (isSignup ? '<div class="auth-consents"><div class="checkbox"><label><input type="checkbox" name="age_confirmed" required> Tenho mais de 16 anos</label></div></div>' : ''),
-    '<button class="btn btn-primary btn-block submit-button" type="submit">' + (isSignup ? 'Criar minha conta' : 'Entrar') + '</button>',
+    '<button class="btn btn-primary btn-block submit-button" type="submit">' + (isRecovery ? 'Enviar link de recuperação' : isSignup ? 'Criar minha conta' : 'Entrar') + '</button>',
     '<p class="form-message alert alert-info" data-message role="status" aria-live="polite" hidden></p>',
     (isSignup ? '<button class="btn btn-link" type="button" data-resend-confirmation hidden>Reenviar e-mail de confirmação</button>' : ''),
+    (isRecovery ? '<button class="btn btn-link text-button" type="button" data-mode="login">Voltar para entrar</button>' : ''),
     '</form>',
     '</div></section></main>'
   ].join('');
@@ -3600,6 +3603,12 @@ function renderAuth(mode = 'login') {
     showMessage('');
 
     try {
+      if (isRecovery) {
+        await requestPasswordReset(String(values.identifier || ''));
+        showMessage('Se a conta existir, enviaremos um link ao e-mail cadastrado. Confira também o spam.', 'success');
+        submit.textContent = 'Link solicitado';
+        return;
+      }
       if (isSignup) {
         const result = await signUp(values);
         if (result.session?.user) {
@@ -3633,7 +3642,7 @@ function renderAuth(mode = 'login') {
     } catch (error) {
       showMessage(error.message || 'Não foi possível concluir. Tente novamente.', 'error');
       submit.disabled = false;
-      submit.textContent = isSignup ? 'Criar minha conta' : 'Entrar';
+      submit.textContent = isRecovery ? 'Enviar link de recuperação' : isSignup ? 'Criar minha conta' : 'Entrar';
     }
   });
 
@@ -3669,23 +3678,7 @@ function renderAuth(mode = 'login') {
     }
   });
 
-  const resetButton = app.querySelector('[data-reset]');
-  resetButton?.addEventListener('click', async () => {
-    const email = app.querySelector('[name="identifier"]').value.trim();
-    if (!email || !email.includes('@')) {
-      showMessage('Informe seu e-mail para receber o link de recuperação.', 'error');
-      return;
-    }
-    resetButton.disabled = true;
-    try {
-      await requestPasswordReset(email);
-      showMessage('Se esse e-mail estiver cadastrado, você receberá um link para redefinir a senha.', 'success');
-    } catch (error) {
-      showMessage(error.message || 'Não foi possível enviar o e-mail.', 'error');
-    } finally {
-      resetButton.disabled = false;
-    }
-  });
+  app.querySelector('[data-reset]')?.addEventListener('click', () => renderAuth('recover'));
 }
 
 if (!supabase) {

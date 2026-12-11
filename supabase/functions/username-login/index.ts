@@ -19,6 +19,41 @@ function response(data: unknown, status = 200, origin = "") {
   });
 }
 
+async function recoverPassword(body: Record<string, unknown>, origin: string) {
+  const identifier = String(body.identifier ?? "").trim();
+  const username = identifier.replace(/^@/, "");
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+  if (identifier.length > 254 || (!isEmail && !/^[A-Za-z0-9._-]{3,24}$/.test(username))) {
+    return response({ error: "Informe um e-mail ou nome de usuário válido." }, 400, origin);
+  }
+  const url = Deno.env.get("SUPABASE_URL") ?? "";
+  const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default;
+  const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}").default;
+  if (!url || !secretKey || !publishableKey) {
+    return response({ error: "A recuperação está indisponível. Tente novamente mais tarde." }, 503, origin);
+  }
+  let email = isEmail ? identifier.toLowerCase() : "";
+  if (!isEmail) {
+    const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: profile, error } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
+    if (error) throw error;
+    if (!profile) return response({ success: true }, 200, origin);
+    const { data, error: userError } = await admin.auth.admin.getUserById(profile.id);
+    if (userError) throw userError;
+    email = data.user?.email ?? "";
+    if (!email) return response({ success: true }, 200, origin);
+  }
+  const client = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const redirectTo = origin === "http://localhost:5173" ? origin + "/" : "https://devhosampaio.github.io/Ludus/";
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) {
+    return response({ error: error.status === 429
+      ? "Aguarde alguns minutos antes de solicitar outro link."
+      : "Não foi possível solicitar a recuperação agora. Tente novamente." }, 400, origin);
+  }
+  // Never return the resolved email or disclose whether an account exists.
+  return response({ success: true }, 200, origin);
+}
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
   if (!allowedOrigins.has(origin)) return new Response("Forbidden", { status: 403 });
@@ -36,6 +71,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json();
+    if (body?.action === "recover") return await recoverPassword(body, origin);
     const username = String(body?.username ?? "").trim().replace(/^@/, "");
     const password = String(body?.password ?? "");
     // Permite nomes antigos com até 24 caracteres; novos cadastros usam até 16.
