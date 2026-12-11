@@ -3553,7 +3553,6 @@ function renderAuth(mode = 'login') {
     '<section class="auth-panel auth-entry__panel" aria-label="' + (isRecovery ? 'Recuperar senha' : isSignup ? 'Criar conta' : 'Entrar no Ludus') + '"><div class="auth-panel__inner">',
     (isRecovery ? '' : '<nav class="auth-switch btn-group btn-group-justified" aria-label="Acesso à conta"><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (!isSignup ? 'is-active' : '') + '" type="button" data-mode="login" ' + (!isSignup ? 'aria-current="page"' : '') + '>Entrar</button></div><div class="btn-group"><button class="btn btn-default auth-switch__button ' + (isSignup ? 'is-active' : '') + '" type="button" data-mode="signup" ' + (isSignup ? 'aria-current="page"' : '') + '>Criar conta</button></div></nav>'),
     '<div class="auth-panel__heading"><h2>' + (isRecovery ? 'Recuperar senha' : isSignup ? 'Criar conta' : 'Entrar no Ludus') + '</h2></div>',
-    (isRecovery ? '<p class="auth-entry__recovery-hint">Informe seu usuário ou e-mail. O link será enviado ao e-mail associado à conta.</p>' : ''),
     '<form class="auth-form" id="auth-form">' + fields,
     '<div class="form-group"><label class="field"><span>' + (isSignup ? 'E-mail' : 'E-mail ou nome de usuário') + '</span><input class="form-control" name="' + (isSignup ? 'email' : 'identifier') + '" type="' + (isSignup ? 'email' : 'text') + '" placeholder="' + (isSignup ? 'voce@email.com' : 'E-mail ou usuário') + '" autocomplete="' + (isSignup ? 'email' : 'username') + '" required></label></div>',
     (isRecovery ? '' : '<div class="form-group"><label class="field"><span>Senha</span><div class="password-field"><input class="form-control" name="password" type="password" minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="' + passwordAutocomplete + '" required><button class="btn btn-default password-toggle" type="button" data-password-toggle aria-label="Mostrar senha" title="Mostrar senha">Mostrar</button></div></label></div>'),
@@ -3562,7 +3561,7 @@ function renderAuth(mode = 'login') {
     '<button class="btn btn-primary btn-block submit-button" type="submit">' + (isRecovery ? 'Enviar link de recuperação' : isSignup ? 'Criar minha conta' : 'Entrar') + '</button>',
     '<p class="form-message alert alert-info" data-message role="status" aria-live="polite" hidden></p>',
     (isSignup ? '<button class="btn btn-link" type="button" data-resend-confirmation hidden>Reenviar e-mail de confirmação</button>' : ''),
-    (isRecovery ? '<button class="btn btn-link text-button" type="button" data-mode="login">Voltar para entrar</button>' : ''),
+    (isRecovery ? '<button class="btn btn-link text-button" type="button" data-mode="login">Voltar</button>' : ''),
     '</form>',
     '</div></section></main>'
   ].join('');
