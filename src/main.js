@@ -765,7 +765,7 @@ async function renderAdminPage(currentUser) {
   app.innerHTML = `
     <div class="admin-layout">
       <aside class="admin-sidebar">
-        <a class="admin-brand" href="#/admin"><span>Ludus</span><small>ADMIN</small></a>
+        <a class="admin-brand" href="#/admin" aria-label="Ludus — administração"><span class="ludus-logo-mark" aria-hidden="true"></span><small>Admin</small></a>
         <nav class="admin-nav" aria-label="Navegação administrativa">
           <span class="admin-nav__label">MENU</span>${navMarkup}
         </nav>
@@ -773,7 +773,7 @@ async function renderAdminPage(currentUser) {
       </aside>
       <main class="admin-main">
         <header class="admin-mobile-header">
-          <a class="admin-brand" href="#/admin"><span>Ludus</span><small>ADMIN</small></a>
+          <a class="admin-brand" href="#/admin" aria-label="Ludus — administração"><span class="ludus-logo-mark" aria-hidden="true"></span><small>Admin</small></a>
           <button class="admin-menu-toggle" type="button" data-admin-menu-toggle aria-expanded="false" aria-controls="admin-mobile-menu" aria-label="Abrir menu">
             <i class="fa-solid fa-bars" aria-hidden="true"></i>
           </button>
